@@ -1,0 +1,2546 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Calendarium</title>
+<style>
+:root{
+  --bg:#f6f3ec; --card:#fffdf8; --ink:#1f2a24; --muted:#6d756f; --line:#e3ddcf;
+  --accent:#1f7a55; --accent-ink:#fff; --accent-soft:#dcefe5;
+  --exp:#b4472f; --exp-soft:#f8e2dc; --inc:#1f7a55; --inc-soft:#dcefe5; --acc:#7a5a1f; --acc-soft:#f3e8cf;
+  --today:#e9b949;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+/* one font everywhere: Roboto, carried by the app so phone and computer look the same (Apache License 2.0) */
+@font-face{font-family:Roboto;font-weight:400;font-display:swap;src:url(fonts/roboto-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2022,U+2190-21FF,U+2264-2265}
+@font-face{font-family:Roboto;font-weight:400;font-display:swap;src:url(fonts/roboto-greek-400-normal.woff2) format('woff2');unicode-range:U+0370-03FF,U+1F00-1FFF}
+@font-face{font-family:Roboto;font-weight:500;font-display:swap;src:url(fonts/roboto-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2022,U+2190-21FF,U+2264-2265}
+@font-face{font-family:Roboto;font-weight:500;font-display:swap;src:url(fonts/roboto-greek-500-normal.woff2) format('woff2');unicode-range:U+0370-03FF,U+1F00-1FFF}
+@font-face{font-family:Roboto;font-weight:600;font-display:swap;src:url(fonts/roboto-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2022,U+2190-21FF,U+2264-2265}
+@font-face{font-family:Roboto;font-weight:600;font-display:swap;src:url(fonts/roboto-greek-600-normal.woff2) format('woff2');unicode-range:U+0370-03FF,U+1F00-1FFF}
+@font-face{font-family:Roboto;font-weight:700;font-display:swap;src:url(fonts/roboto-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2022,U+2190-21FF,U+2264-2265}
+@font-face{font-family:Roboto;font-weight:700;font-display:swap;src:url(fonts/roboto-greek-700-normal.woff2) format('woff2');unicode-range:U+0370-03FF,U+1F00-1FFF}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Roboto,system-ui,-apple-system,sans-serif}
+button,input,select,textarea{font-family:inherit}
+body{padding-bottom:96px}
+button,select{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.num{font-variant-numeric:tabular-nums}
+.hidden{display:none!important}
+
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 16px 8px;display:flex;align-items:center;gap:8px}
+header h1{font-size:22px;margin:0;flex:1;letter-spacing:-.3px;min-width:0}
+header h1 small:empty{display:none}
+header h1 small{display:block;font-size:12px;font-weight:500;color:var(--muted);letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icon-btn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--ink);flex:none}
+.icon-btn:active{background:var(--line)}
+.icon-btn svg{width:22px;height:22px}
+
+.tabs{position:sticky;top:66px;z-index:4;display:flex;gap:4px;margin:0 16px 10px;background:var(--line);padding:4px;border-radius:12px}
+.tabs button{flex:1;padding:8px 2px;border-radius:9px;font-weight:600;color:var(--muted);font-size:14px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[lang=el] .tabs button{font-size:13px;letter-spacing:-.1px}
+.tabs button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:0 16px 12px;overflow:hidden}
+.month-bar{display:flex;align-items:center;padding:6px 6px;gap:2px}
+.month-bar h2{flex:1;text-align:center;margin:0;font-size:17px}
+.pill-btn{font-size:13px;font-weight:700;color:var(--accent);padding:7px 10px;border-radius:9px;flex:none}
+.pill-btn:active{background:var(--accent-soft)}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);padding:0 6px 8px}
+.dow{font-size:11px;text-align:center;color:var(--muted);font-weight:600;padding:4px 0}
+.day{min-height:62px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:4px;overflow:hidden}
+.day .d{font-size:15px;font-weight:500;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;flex:none}
+.day.other .d{color:#b9b5aa}
+.day.today .d{background:var(--today);color:#2a2000;font-weight:700}
+.day.sel{background:var(--accent-soft)}
+.day.sel .d{font-weight:700}
+.day .s{font-size:9.5px;font-weight:700;line-height:1.25;max-width:100%;white-space:nowrap}
+.day .s.e{color:var(--exp)} .day .s.i{color:var(--inc)}
+.day .p{width:5px;height:5px;border-radius:50%;background:var(--today);margin-top:2px}
+
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 16px 12px}
+.tiles.two{grid-template-columns:1fr 1fr}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 10px;min-width:0}
+.tile small{color:var(--muted);font-size:11.5px;display:block;white-space:nowrap}
+.tile b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile.e b{color:var(--exp)} .tile.i b{color:var(--inc)}
+.tile em{font-style:normal;font-size:11px;line-height:1.3;color:var(--muted);display:block}
+
+.section-h{display:flex;align-items:baseline;gap:8px;padding:14px 16px 8px}
+.section-h h3{margin:0;font-size:15px;flex:1}
+.section-h span{font-size:14px;font-weight:700}
+.group-h{padding:9px 16px 6px;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;background:var(--bg);border-top:1px solid var(--line);display:flex;gap:8px}
+.group-h:first-child{border-top:0}
+.next-h{padding:12px 16px 4px;font-size:13.5px;font-weight:700;color:var(--ink);display:flex;gap:8px;border-top:1px solid var(--line)}
+.next-h:first-child{border-top:0}
+.next-h span{flex:1}
+.group-h span{flex:1}
+.group-h.late{color:var(--exp)}
+.item{display:flex;align-items:center;gap:12px;padding:11px 16px;border-top:1px solid var(--line)}
+.group-h + .item, .item:first-child{border-top:0}
+.check{width:24px;height:24px;border-radius:7px;border:2px solid var(--accent);flex:none;display:grid;place-items:center}
+.check.on{background:var(--accent)}
+.check svg{width:15px;height:15px;color:#fff;opacity:0}
+.check.on svg{opacity:1}
+.item .body{flex:1;min-width:0}
+.item .desc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .desc .inst{color:var(--muted);font-size:13px;margin-left:7px;font-variant-numeric:tabular-nums}
+.item.reminder.done .desc{text-decoration:line-through;color:var(--muted)}
+.item .meta{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .meta .late{color:var(--exp);font-weight:600}
+.tag{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:6px;margin-right:5px;vertical-align:1px}
+.tag.pend{background:#fbefd2;color:#8a6200}
+.kchip{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;padding:2px 8px 2px 8px;border-radius:7px;margin-right:6px;vertical-align:1px}
+.kchip::after{content:'';width:0;height:0;border-left:3.5px solid transparent;border-right:3.5px solid transparent;border-top:4px solid currentColor;opacity:.7}
+.k-expense{background:var(--exp-soft);color:var(--exp)} .k-income{background:var(--inc-soft);color:var(--inc)}
+.k-reminder{background:var(--line);color:var(--ink)}
+.kind-list{display:grid;gap:8px}
+.kind-list button{padding:14px 16px;border-radius:12px;font-weight:700;text-align:left;font-size:16px}
+.kind-list button.on{box-shadow:inset 0 0 0 2px currentColor}
+.item .amt{font-weight:700;white-space:nowrap}
+.amt.e{color:var(--exp)} .amt.i{color:var(--inc)}
+.neg{color:var(--exp)} .pos{color:var(--inc)}
+.item.pending .amt{opacity:.75}
+.empty{padding:22px 16px;text-align:center;color:var(--muted);font-size:14px}
+.more{display:block;width:100%;padding:12px;color:var(--accent);font-weight:600;border-top:1px solid var(--line)}
+
+.chips{display:flex;gap:6px;padding:0 16px 10px;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;padding:7px 13px;border-radius:20px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:600;color:var(--muted)}
+.chips button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.acc-row{display:flex;align-items:center;gap:10px;padding:9px 16px;border-top:1px solid var(--line);font-size:14px}
+.acc-row span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acc-row b{white-space:nowrap}
+.acc-row{cursor:pointer;width:100%;text-align:left}
+.acc-row.on{background:var(--accent-soft)}
+.acc-row .after{display:block;font-size:11.5px;font-weight:500;color:var(--muted);text-align:right}
+.acc-row i{font-style:normal;color:var(--muted);font-size:12px;white-space:nowrap}
+
+.search-box{display:flex;align-items:center;gap:8px;margin:0 16px 10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 6px 0 12px}
+.search-box svg{width:20px;height:20px;color:var(--muted);flex:none}
+.search-box input{flex:1;border:0;background:none;padding:12px 0;font:inherit;font-size:16px;color:var(--ink);outline:none;min-width:0}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 16px 12px}
+.filters .full{grid-column:1/-1}
+.filters label{margin:0 0 4px}
+
+.fab{position:fixed;right:20px;bottom:24px;width:60px;height:60px;border-radius:18px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;box-shadow:0 6px 18px rgba(31,122,85,.35);z-index:6}
+.fab svg{width:28px;height:28px}
+
+.sheet-bg{position:fixed;inset:0;background:rgba(20,25,22,.45);z-index:10;display:none;align-items:flex-end}
+.sheet-bg.open{display:flex}
+.sheet{background:var(--card);width:100%;border-radius:20px 20px 0 0;padding:18px 16px 24px;max-height:94vh;overflow:auto}
+.sheet h2{margin:0 0 12px;font-size:18px}
+label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:12px 0 5px}
+input[type=text],input[type=date],input[type=time],input[type=search],input[inputmode],select.inp{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);min-width:0}
+input:focus,select.inp:focus{outline:2px solid var(--accent);border-color:transparent}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.time-wrap{position:relative}
+.time-wrap input{padding-right:34px}
+.clear-t{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;color:var(--muted);font-size:18px;line-height:1}
+.item .time{font-size:12px;font-weight:700;color:var(--ink);margin-right:5px}
+.seg{display:flex;background:var(--line);border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;padding:9px 4px;border-radius:9px;font-weight:700;color:var(--muted);font-size:14px}
+.seg button.on[data-k=expense]{background:var(--exp);color:#fff}
+.seg button.on[data-k=income]{background:var(--inc);color:#fff}
+.seg button.on[data-k=reminder]{background:var(--ink);color:#fff}
+.seg button.on[data-k=note]{background:var(--ink);color:#fff}
+/* notes: no date, a few lines of text */
+.item.note .desc{white-space:pre-line;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.item.note.done .desc{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line)}
+button.group-h.fold .chev{flex:0 0 auto}
+button.group-h.fold{width:100%;text-align:left;font:inherit;font-size:13px;font-weight:500;color:var(--muted);border-top:1px solid var(--line)}
+#fNoteTxt{width:100%;min-height:132px;resize:vertical;border:0;background:transparent;font:inherit;color:inherit;padding:2px 0;outline:none;line-height:1.4}
+#langSeg button.on{background:var(--accent);color:#fff}
+.toggle{display:flex;align-items:center;gap:10px;margin-top:14px;font-weight:500;color:var(--ink);font-size:15px}
+.toggle small{color:var(--muted);font-weight:400}
+.actions{display:flex;gap:10px;margin-top:20px}
+.btn{flex:1;padding:13px;border-radius:12px;font-weight:700;text-align:center}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:var(--line)}
+.btn.danger{background:var(--exp-soft);color:var(--exp);flex:0 0 auto;padding:13px 16px}
+.hint{font-size:13px;color:var(--muted);margin-top:10px}
+.about{display:flex;align-items:center;gap:14px;margin:22px 0 4px;padding-top:16px;border-top:1px solid var(--line)}
+.about img{width:48px;height:48px;flex:none}
+.about b{display:block;font-size:16px;letter-spacing:.02em}
+.about div{min-width:0}
+.about em{font-style:normal;font-weight:500;color:var(--muted);opacity:.75;margin-left:-1px}
+.about span{display:block;font-size:13px;color:var(--muted);line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet-head{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.sheet-head h2{flex:1;margin:0}
+:root{--lv:#5b4fa8;--lv-soft:#ece8f8}
+.day.leave{background:var(--lv-soft)}
+.day.leave.sel{background:var(--accent-soft);box-shadow:inset 0 0 0 2px var(--lv-soft)}
+.day.hol .d{color:var(--exp)}
+.day .lv{font-size:9px;font-weight:700;color:var(--lv);line-height:1.25;max-width:100%;overflow:hidden;white-space:nowrap}
+.lv-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 16px 12px}
+.lv-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-width:0}
+.lv-card small{display:block;font-size:12px;color:var(--muted);line-height:1.3;min-height:2.6em}
+#lvMode button.on{background:var(--lv);color:#fff}
+.lv-card b{display:block;font-size:24px;color:var(--lv);line-height:1.15}
+.lv-card b span{font-size:13px;font-weight:600;color:var(--muted)}
+.lv-card em{font-style:normal;font-size:11.5px;color:var(--muted);display:block}
+.lv-card.zero b{color:var(--muted)}
+.lv-card .lv-exp{color:#8a80b8;margin-top:2px}
+.lv-row{display:flex;align-items:center;gap:12px;padding:11px 16px;border-top:1px solid var(--line);cursor:pointer}
+.group-h + .lv-row,.lv-row:first-child{border-top:0}
+.lv-dot{width:10px;height:10px;border-radius:50%;background:var(--lv);flex:none}
+.lv-row .body{flex:1;min-width:0}
+.lv-row .desc{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lv-row .meta{font-size:12px;color:var(--muted)}
+.lv-row .n{font-weight:700;color:var(--lv);white-space:nowrap}
+.lv-row .n.plus{color:var(--inc)}
+.al-row{display:grid;grid-template-columns:1fr 92px;gap:10px;align-items:center;margin-top:10px}
+.al-row span{font-size:15px}
+.al-new{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.al-line{display:flex;align-items:center;gap:10px;padding:9px 16px;border-top:1px solid var(--line);font-size:14px}
+.al-line span{flex:1;min-width:0}
+.al-line b{color:var(--lv);white-space:nowrap}
+.lv-calc{margin-top:-14px!important;padding:0 16px 18px;color:var(--ink);font-size:14px;font-weight:500;line-height:1.45}
+.lv-calc small{display:block;font-weight:400;color:var(--muted)}
+.item.lvitem .check{border-color:var(--lv);background:var(--lv-soft)}
+.link-btn{color:var(--accent);font-weight:700;font-size:14px;padding:4px 0}
+.imp-choice{display:grid;gap:8px;margin-top:16px}
+
+.toast.with-undo{display:flex;align-items:center;gap:12px;pointer-events:auto}
+.toast.with-undo span{flex:1}
+.toast #undoBtn{color:#7fd8a0;font:inherit;font-weight:600;padding:2px 4px}
+.toast{position:fixed;left:16px;right:16px;bottom:100px;background:#25302a;color:#fff;padding:12px 14px;border-radius:12px;font-size:14px;z-index:20;opacity:0;transform:translateY(10px);transition:.2s;pointer-events:none}
+.toast.show{opacity:1;transform:none}
+.toast.err{background:var(--exp)}
+
+/* ---------- PDF report ---------- */
+#print{display:none}
+@page{size:A4;margin:14mm 12mm}
+@media print{
+  /* the report is always black on white paper, whatever the app's background or dark mode */
+  html,body{padding:0;font-size:10pt}
+  html,body,html[data-theme=dark],html[data-theme=dark] body{background:#fff!important;color:#111!important;color-scheme:light}
+  #print,#print *{background:transparent!important}
+  body > *:not(#print){display:none!important}
+  #print{display:block;color:#111}
+  #print h1{font-size:17pt;margin:0 0 2pt}
+  #print .sub{color:#555;margin:0 0 12pt;font-size:10pt}
+  #print .sum{display:flex;gap:8pt;margin-bottom:12pt}
+  #print .sum div{flex:1;border:1px solid #ccc;border-radius:6pt;padding:6pt 8pt}
+  #print .sum small{display:block;color:#666;font-size:8.5pt}
+  #print .sum b{font-size:12pt}
+  #print table{width:100%;border-collapse:collapse}
+  #print th{text-align:left;font-size:8.5pt;color:#555;border-bottom:1.5px solid #333;padding:4pt}
+  #print td{border-bottom:1px solid #e2e2e2;padding:3.5pt 4pt;vertical-align:top}
+  #print tr{page-break-inside:avoid}
+  #print .r{text-align:right;white-space:nowrap}
+  #print td.d{white-space:nowrap}
+  #print td:nth-child(3),#print td:nth-child(4),#print td:nth-child(5){white-space:nowrap}
+  #print .sum small{white-space:nowrap;font-size:8pt}
+  #print .neg{color:#a33a24} #print .pos{color:#16683f}
+  #print tr.total td{border-top:1.5px solid #333;border-bottom:0;font-weight:700}
+  #print .foot{margin-top:10pt;color:#888;font-size:8pt}
+}
+
+/* ================= iPhone-style look (Apple's Human Interface Guidelines) =================
+   grouped grey background, white rounded groups, a navigation bar with a large title,
+   tabs at the bottom, sheets with Cancel / Save at the top. */
+:root{--bg:#f2f2f7; --card:#fff; --line:#e0e0e5; --sep:#d8d8dd; --muted:#8a8a8f; --ink:#111; --tint:#1f7a55; --red:#d93a2b; --fill:#e3e3e8; --bar:rgba(242,242,247,.86); --tabbar:rgba(249,249,249,.94); --knob:#fff}
+html,body{background:var(--bg);font-size:16px}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.navbar{position:sticky;top:0;z-index:8;height:48px;padding:0 8px;display:flex;align-items:center;gap:4px;background:var(--bar);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:.5px solid transparent;transition:border-color .2s}
+body.scrolled .navbar{border-bottom-color:var(--sep)}
+.nav-title{position:absolute;left:50%;transform:translateX(-50%);font-weight:600;font-size:17px;opacity:0;transition:opacity .15s;pointer-events:none;white-space:nowrap}
+body.scrolled .nav-title{opacity:1}
+.nav-actions{margin-left:auto;display:flex}
+.navbar .icon-btn{color:var(--tint);width:44px;height:44px}
+.navbar .icon-btn svg{width:24px;height:24px}
+.nav-text{color:var(--tint);font-size:17px;padding:10px 8px}
+.nav-text.strong{font-weight:600}
+.large-title{padding:0 16px 10px}
+.large-title h1{margin:0;font-size:34px;font-weight:700;letter-spacing:-.4px;line-height:1.15}
+.large-title small{display:block;color:var(--red);font-size:13px;margin-top:2px}
+.large-title small:empty{display:none}
+
+/* tab bar */
+.tabs{position:fixed;top:auto;left:0;right:0;bottom:0;z-index:9;margin:0;border-radius:0;gap:0;padding:6px 0 calc(6px + env(safe-area-inset-bottom));background:var(--tabbar);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:.5px solid var(--sep)}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:2px 0;border-radius:0;background:none!important;box-shadow:none!important;color:var(--muted);font-size:10.5px;font-weight:500}
+html[lang=el] .tabs button{font-size:10px;letter-spacing:0}
+.tabs button svg{width:27px;height:27px}
+.tabs button.on{color:var(--tint)}
+.tabs button{position:relative}
+.tbadge{position:absolute;top:0;left:calc(50% + 6px);min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font-style:normal;font-size:11px;font-weight:600;line-height:17px;text-align:center}
+.tbadge.hidden{display:none}
+#addBtn,#settingsBtn{display:none!important}
+.tabs .tadd:active{color:var(--tint)}   /* an action, not a page: grey like the others, so only the open page is green */
+
+/* groups and cards */
+.card,.tile,.lv-card{border:0;border-radius:12px}
+.card{margin:0 16px 22px}
+.tiles{gap:10px;margin:0 16px 22px}
+.tile{padding:10px 12px}
+.tile small{font-size:12px}
+.section-h{padding:14px 16px 8px}
+.section-h h3{font-size:17px;font-weight:600}
+.group-h{text-transform:none;letter-spacing:0;font-size:13px;font-weight:500;color:var(--muted);background:var(--bg);border-top:0;padding:14px 16px 6px}
+.group-h.late{color:var(--red)}
+.next-h{border-top:0;padding:14px 16px 4px;font-size:15px}
+.item,.lv-row,.al-line,.acc-row{border-top:0;position:relative}
+.item + .item::before,.lv-row + .lv-row::before,.al-line + .al-line::before,.acc-row + .acc-row::before,.next-h ~ .item + .item::before{content:'';position:absolute;top:0;left:52px;right:0;border-top:.5px solid var(--sep)}
+.acc-row + .acc-row::before,.al-line + .al-line::before{left:16px}
+.check{border-radius:50%;border:1.8px solid #c7c7cc;width:24px;height:24px}
+.check.on{background:var(--tint);border-color:var(--tint)}
+.kchip{background:none!important;padding:0;font-weight:600;font-size:12px;margin-right:6px}
+.tag.pend{background:none;color:#b57900;padding:0;font-size:12px;font-weight:600}
+.item .meta{font-size:13px}
+.empty{color:var(--muted)}
+
+/* calendar */
+.month-bar{padding:8px 6px 2px}
+.month-bar h2{text-align:left;padding-left:8px;font-size:19px;font-weight:600;order:-1}
+.month-bar .icon-btn{color:var(--tint)}
+.dow{font-size:12px;color:var(--muted);font-weight:600}
+.day{min-height:48px;border-radius:0;background:none!important;box-shadow:none!important;padding-top:3px;justify-content:flex-start}
+.day .d{font-size:18px;font-weight:400;width:34px;height:34px}
+.day.other .d{color:#c7c7cc}
+.day.today .d{background:none;color:var(--tint);font-weight:600}
+.day.sel .d{background:var(--ink);color:#fff;font-weight:600}
+.day.sel.today .d{background:var(--tint);color:#fff}
+.day.hol .d{color:var(--red)}
+.day.sel.hol .d{color:#fff}
+.dots{display:flex;gap:3px;height:6px;margin-top:2px}
+.dots i{width:5px;height:5px;border-radius:50%;background:var(--exp)}
+.dots i.i{background:var(--inc)} .dots i.p{background:#c7c7cc} .dots i.l{background:var(--lv)}
+
+/* search */
+.search-box{background:var(--fill);border:0;border-radius:10px;padding:0 8px 0 10px}
+.search-box input{padding:9px 0;font-size:17px}
+.chips{gap:0;margin:0 16px 12px;padding:2px;background:var(--fill);border-radius:9px;overflow:visible}
+.chips button{flex:1;border:0;border-radius:7px;padding:6px 4px;background:none;color:var(--ink);font-weight:500;font-size:13px}
+.chips button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.filters label{font-weight:500;font-size:13px}
+input[type=text],input[type=date],input[type=time],input[type=search],input[inputmode],select.inp{border:0;border-radius:10px;background:var(--card)}
+input:focus,select.inp:focus{outline:0}
+
+/* settings */
+#v-settings{padding-bottom:20px}
+.glabel{font-size:13px;color:var(--muted);padding:6px 32px 7px}
+.group{background:var(--card);border-radius:12px;margin:0 16px 22px;overflow:hidden}
+.grow{display:flex;align-items:center;gap:12px;min-height:46px;padding:6px 16px;width:100%;text-align:left;position:relative;font-size:17px}
+.grow + .grow::before{content:'';position:absolute;top:0;left:57px;right:0;border-top:.5px solid var(--sep)}
+.gic{width:29px;height:29px;display:grid;place-items:center;flex:none;color:var(--tint)}   /* line icons, one colour */
+.gic svg{width:24px;height:24px}
+.gname{flex:1;min-width:0;margin:0;font-size:17px;font-weight:400;color:var(--ink)}
+.gname.tint{color:var(--tint)} .gname.red{color:var(--red)}
+.gbtn .gname{color:var(--tint)}
+.gbtn .gname.red{color:var(--red)}
+.gsub{display:block;font-size:14px;color:var(--muted);line-height:1.35;white-space:normal}
+.gval{width:64px!important;text-align:right;padding:6px 0!important;color:var(--muted)!important;font-size:17px!important}
+.chev{color:#c4c4c7;font-size:22px;line-height:1}
+.gwhen{font-size:14px;color:#34c759;white-space:nowrap;align-self:flex-start;margin-top:8px}
+.gwhen.bad{color:var(--red)}
+.msum{margin:2px 16px 0;padding:0 0 6px}
+.mrow{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:9px 0;border-top:.5px solid var(--sep);font-size:16px}
+.mrow small{display:block;font-size:12.5px;color:var(--muted);margin-top:1px}
+.mrow small:empty{display:none}
+.mrow b{font-weight:500;white-space:nowrap}
+.mrow.tot b{font-weight:700}
+.mrow b.neg{color:var(--red)}
+.grow.wrap{flex-wrap:wrap;padding-bottom:10px}
+.seg.mini.full{flex-basis:100%;margin-left:41px;display:flex}
+.seg.mini.full button{flex:1}
+.gfoot{font-size:13px;color:var(--muted);padding:0 32px 14px;margin-top:-14px;line-height:1.4}
+.gfoot + .gfoot{margin-top:0}
+.seg.mini{padding:2px;border-radius:9px;background:var(--fill);gap:0}
+.seg.mini button{padding:5px 10px;font-size:13px;font-weight:500;color:var(--ink);border-radius:7px}
+#langSeg button.on,#themeSeg button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.08)}
+#undoImport{color:var(--tint);font-size:17px}
+.about{display:block;text-align:center;border:0;margin:28px 16px 8px;padding:0}
+.about img{width:44px;height:44px;display:block;margin:0 auto 2px;padding:9px;box-sizing:content-box;background:var(--card);border:.5px solid var(--sep);border-radius:14px}   /* the icon on a tile, as on the home screen */
+.about b{font-size:18px;font-weight:700;letter-spacing:0}
+.about em{font-weight:400}
+.about span{white-space:normal}
+
+/* sheets */
+.sheet-bg{background:rgba(0,0,0,.4)}
+.sheet{background:var(--bg);border-radius:12px 12px 0 0;padding:6px 0 30px;display:flex;flex-direction:column}
+.sheet > *{margin-left:16px;margin-right:16px}
+.sheet > .group{margin-left:16px;margin-right:16px}
+.nav-spacer{visibility:hidden}
+/* which rows show where: the Android app, a computer (Chrome/Edge, saving to a file), or any other browser */
+body:not(.is-android) .and-only, body.is-android .not-and, body:not(.is-desk) .desk-only{display:none!important}
+body:not(.is-android):not(.is-desk) .and-desk{display:none!important}
+#syncInfo.tap{color:var(--tint);cursor:pointer}
+.group-h{scroll-margin-top:52px}
+.item .place{display:flex;align-items:center;gap:3px;max-width:100%;margin-top:2px;padding:2px 0;color:var(--tint);font:inherit;font-size:13px;text-align:left}
+.item .place span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .place svg{width:13px;height:13px;flex:none}
+.map-btn{flex:none;width:32px;height:32px;margin-left:6px;color:var(--tint);display:flex;align-items:center;justify-content:center}
+.map-btn svg{width:22px;height:22px}
+.map-btn.hidden{display:none}
+/* search fields and filter chips */
+.fbar{margin:0 16px 12px}
+.fsearch{display:flex;align-items:center;gap:6px;background:var(--fill);border-radius:10px;padding:0 8px;height:38px;color:var(--muted)}
+.fsearch svg{width:18px;height:18px;flex:none}
+.fsearch input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:16px;color:var(--ink);outline:none;-webkit-appearance:none}
+.fsearch input::-webkit-search-cancel-button{display:none}
+.fclear{width:22px;height:22px;border-radius:50%;background:var(--muted);color:var(--card);font-size:11px;line-height:22px;text-align:center;flex:none;opacity:.6}
+.fclear.hidden{display:none}
+.gsearch{margin:0 16px 12px}
+.fbar .chips{margin:8px 0 0}                       /* the same segmented control as in Search */
+.fbar .chips:empty{display:none}
+/* leave has many types: they scroll sideways as pills */
+.fbar[data-view=leave] .chips{background:none;padding:0;gap:6px;overflow-x:auto;scrollbar-width:none}
+.fbar[data-view=leave] .chips button{flex:none;padding:6px 12px;border-radius:99px;background:var(--card);border:.5px solid var(--sep);box-shadow:none}
+.fbar[data-view=leave] .chips button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+#gRes .card{margin-bottom:14px}
+.row-chev{flex:none;align-self:center;margin-left:8px;margin-right:-4px;color:#c4c4c7;font-size:22px;line-height:1;cursor:pointer}
+html[data-theme=dark] .row-chev{color:#5a5a5e}
+.group-h.is-today span{color:var(--red);font-weight:600}
+.group-h.is-sel span{color:var(--ink);font-weight:600}
+#v-home .late-h{color:var(--red)}
+/* a wide window (a computer): one centred column, forms as centred cards instead of bottom sheets */
+@media (min-width:720px){
+  body{max-width:640px;margin:0 auto}
+  .sheet-bg{justify-content:center;align-items:center}
+  .sheet{max-width:600px;border-radius:14px!important;max-height:88vh}
+  .toast{left:calc(50% - 300px);right:calc(50% - 300px)}
+}            /* keeps the title centred */
+#editForm,#lvForm{padding-bottom:0}
+#editForm > *,#lvForm > *{flex-shrink:0}          /* the form scrolls as a whole instead of squeezing its groups */
+.save-bar{display:flex;gap:8px}
+.save-bar .act{flex:1 1 0;min-width:0;height:50px;border-radius:14px;background:var(--card);color:var(--tint);font:inherit;font-size:16px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.save-bar .act.red{color:var(--red)}
+.save-bar .act.hidden{display:none}
+.save-bar .save-main{flex:1.6 1 0;min-width:0}
+.save-bar{position:sticky;bottom:0;margin:auto 0 0!important;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(to bottom,transparent,var(--bg) 14px);z-index:2}
+.save-main{display:block;width:100%;height:50px;border-radius:14px;background:var(--tint);color:#fff;font:inherit;font-size:17px;font-weight:600}
+.save-main:active{filter:brightness(.92)}
+html[data-theme=dark] .save-main{color:#fff}
+.sheet h2{font-size:17px;font-weight:600;text-align:center;margin:0}
+.sheet-nav{display:flex;align-items:center;justify-content:space-between;margin:0 6px 10px!important}
+.sheet-nav h2{flex:1}
+.sheet-nav.top{order:-1}
+.sheet > h2:not(.sheet-nav h2){order:-1;margin-bottom:12px}
+.sheet .sheet-nav.top + h2,.sheet > h2{order:0}
+#alForm > input{width:calc(100% - 32px)}
+#lvForm .frow label{white-space:nowrap}
+#lvForm .frow input{flex:1 1 40%;min-width:0}
+.sheet .hint{margin-left:20px;margin-right:20px}
+.sheet label{font-weight:500;font-size:13px;margin:16px 0 6px 16px}
+.sheet .seg{background:var(--fill);border-radius:9px;padding:2px;gap:0;margin-bottom:22px}
+.sheet .seg button{padding:7px 4px;border-radius:7px;font-weight:500;font-size:14px;color:var(--ink)}
+.sheet .seg button.on{background:var(--card)!important;box-shadow:0 2px 6px rgba(0,0,0,.1);font-weight:600}
+.seg button.on[data-k=expense]{color:var(--exp)!important} .seg button.on[data-k=income]{color:var(--inc)!important} .seg button.on[data-k=reminder]{color:var(--ink)!important} .seg button.on[data-k=note]{color:var(--ink)!important}
+#lvMode button.on{color:var(--lv)!important}
+.frow{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 16px;position:relative;margin:0!important;font-size:17px}
+.frow + .frow::before{content:'';position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
+.frow label{flex:1;margin:0!important;font-size:17px;font-weight:400;color:var(--ink)}
+.frow label small{color:var(--muted);font-size:13px}
+.frow input{flex:0 1 55%;text-align:right;padding:10px 0!important;background:none!important;font-size:17px!important}
+.frow > input:only-child{flex:1;text-align:left}
+#fSum{font-weight:600}
+.frow .time-wrap{flex:0 1 55%}
+.frow .time-wrap input{text-align:right;width:100%;padding-right:30px!important}
+.frow.toggle{justify-content:space-between;cursor:pointer;font-size:17px;font-weight:400}
+.frow.toggle span:first-child{flex:1}
+.frow .check{width:51px;height:31px;border-radius:16px;border:0;background:var(--fill);position:relative;transition:background .2s}
+.frow .check svg{display:none}
+.frow .check::after{content:'';position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:left .2s}
+.frow .check.on{background:#34c759}
+.frow .check.on::after{left:22px}
+.group:not(:has(> :not(.hidden))){display:none}   /* a group whose rows are all hidden */
+.toast{bottom:calc(96px + env(safe-area-inset-bottom));border-radius:12px}
+
+/* dark theme: black background, dark grey groups, as on iPhone */
+html[data-theme=dark]{color-scheme:dark;
+  --bg:#000; --card:#1c1c1e; --ink:#f2f2f7; --muted:#8e8e93; --line:#38383a; --sep:#38383a; --fill:#2c2c2e;
+  --bar:rgba(0,0,0,.82); --tabbar:rgba(22,22,24,.94);
+  --tint:#34c27f; --accent:#34c27f; --accent-ink:#000; --accent-soft:#17382a;
+  --exp:#ff6d58; --exp-soft:#3a1e19; --inc:#3dcc85; --inc-soft:#17382a; --red:#ff6d58;
+  --acc:#e0b866; --acc-soft:#3a2f17; --lv:#a89cf0; --lv-soft:#2b2640; --today:#e9b949}
+html[data-theme=dark] .day.sel .d{background:#fff;color:#000}
+html[data-theme=dark] .day.sel.today .d{background:var(--tint);color:#000}
+html[data-theme=dark] .day.other .d{color:#48484a}
+html[data-theme=dark] .check{border-color:#48484a}
+html[data-theme=dark] .check.on svg{color:#000}
+html[data-theme=dark] .tag.pend{color:#e6a700}
+html[data-theme=dark] .sheet-bg{background:rgba(0,0,0,.6)}
+html[data-theme=dark] .toast{background:#2c2c2e;color:#f2f2f7}
+html[data-theme=dark] .lv-hint,html[data-theme=dark] .lv-total{background:var(--lv-soft);color:var(--lv)}
+html[data-theme=dark] input::placeholder{color:#636366}
+html[data-theme=dark] .about img{filter:brightness(.95)}
+html[data-theme=dark] #langSeg button.on,html[data-theme=dark] #themeSeg button.on,html[data-theme=dark] .chips button.on,html[data-theme=dark] .sheet .seg button.on{background:#636366!important}
+
+/* ---------- home page and header with the app's name ---------- */
+.brand{display:flex;align-items:center;gap:8px;padding:0 6px;font-size:19px;font-weight:700;color:var(--ink)}
+.brand img{width:30px;height:30px}
+/* a discreet top bar: small icon and name on the main pages; a way back inside the sections */
+.brand{gap:8px;padding:0 4px;font-size:17px;font-weight:600;color:var(--ink);letter-spacing:.01em}
+.brand img{width:24px;height:24px}
+.brand span{position:relative;top:1px}   /* sits on the icon's optical centre */
+/* the top bar matches the bottom one: same see-through fill and a hairline, always */
+.navbar{background:var(--tabbar);border-bottom-color:var(--sep)!important;margin-bottom:10px}
+.brand.hidden{display:none}
+
+.back-btn{display:flex;align-items:center;gap:0;height:44px;padding:0 8px 0 0;margin-left:-4px;color:var(--tint);font:inherit;font-size:17px}
+.back-btn svg{width:26px;height:26px}
+.back-btn.hidden{display:none}
+#settingsBtn.on{opacity:.45}
+body.no-title .large-title h1{display:none}
+/* tighter top: a lower bar, and on the home page no title space unless there is a saving problem to show */
+.navbar{height:36px;padding:0 6px 0 12px}   /* logo on the cards' left edge, gear on their right edge */
+body.no-title .large-title{padding:0 16px 4px}
+body.no-title .large-title:has(small:empty){display:none}
+.large-title{padding:0 16px 8px}
+.large-title h1{line-height:1.1}
+.large-title h1{font-size:30px}
+.nav-list .gname{color:var(--ink)!important}
+.gdet{color:var(--muted);font-size:16px;white-space:nowrap}
+.nbadge{background:var(--red);color:#fff;border-radius:10px;font-size:12px;font-weight:700;padding:1px 7px;margin-left:6px}
+.nbadge.calm{background:var(--muted)}
+.home-today .hd{display:flex;align-items:center;gap:12px;padding:14px 16px 10px}
+.hd-num{font-size:42px;line-height:.8;padding-top:5px;min-width:44px}
+.hd-day{display:flex;flex-direction:column;flex:1}
+.hd-day b{color:var(--red);font-size:15px;font-weight:700}
+.hd-day span{color:var(--muted);font-size:15px}
+.hd-sum{text-align:right;font-size:13px;color:var(--muted);line-height:1.3}
+.hd-sum b{display:block;font-size:17px;color:var(--ink);font-weight:600}
+#hList .item:first-child::before{content:'';position:absolute;top:0;left:52px;right:0;border-top:.5px solid var(--sep)}
+.more{display:block;width:100%;text-align:left;padding:10px 16px 14px;color:var(--tint);font-weight:600;font-size:15px}
+#hList .empty{padding:14px 16px 18px;text-align:left;line-height:1.5}
+.month-bar .pill-btn{background:none;border:0;color:var(--tint);font-weight:500;font-size:15px;padding:6px 8px}
+</style>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#F2F2F7"></head>
+<body>
+
+<!-- Navigation bar (stays at the top) and the large title (scrolls away), as on iPhone -->
+<header class="navbar">
+  <!-- the app's icon and name: always here, and a tap brings you back to the home page -->
+  <button type="button" class="brand" id="brandBtn" aria-label="Home"><img src="icon96.png" alt=""><span>Calendarium</span></button>
+  <!-- on every other page the logo gives way to a way back -->
+  <button type="button" class="back-btn hidden" id="backBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>Home</span></button>
+  <button type="button" class="hidden" id="navToday"></button><span class="hidden" id="navTitle"></span>
+  <span class="nav-actions">
+    <button class="icon-btn hidden" id="pdfBtn" aria-label="PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></button>
+    <button class="icon-btn" id="addBtn" aria-label="Add entry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 4v16M4 12h16"/></svg></button>
+    <button class="icon-btn" id="settingsBtn" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </span>
+</header>
+<div class="large-title"><h1 id="bigTitle">Calendarium</h1><small id="syncInfo"></small></div>
+
+<!-- the tab bar, as on the iPhone: the five sections, always one tap away -->
+<nav class="tabs">
+  <button data-tab="home" class="on"><i class="tbadge hidden"></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg><span>Calendar</span></button>
+  <button data-tab="find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Search</span></button>
+  <button type="button" class="tadd" id="tabAdd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Add</span></button>
+  <button data-tab="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg><span>More</span></button>
+</nav>
+
+<!-- Calendar -->
+<!-- Home: today, the sections, and this month -->
+<main id="v-home">
+  <div id="homeBody">
+  <!-- the month: calendar, then its three totals -->
+  <div class="card">
+    <div class="month-bar">
+      <button class="icon-btn" id="hPrev" aria-label="Previous month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <h2 id="hmTitle"></h2>
+      <button class="pill-btn" id="hToday">Today</button>
+      <button class="icon-btn" id="hNext" aria-label="Next month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="grid" id="hGrid"></div>
+  </div>
+  <!-- anything overdue, from any month, stays in sight -->
+  <div class="card hidden" id="hLateCard">
+    <div class="section-h"><h3 class="late-h">Overdue</h3><span class="num" id="hLateSum"></span></div>
+    <div id="hLate"></div>
+  </div>
+  <!-- every entry of the month, day by day; tapping a day above brings its entries into view -->
+  <div class="card" id="hMonth"></div>
+  </div>
+</main>
+
+<main id="v-cal" class="hidden">
+  <div class="card">
+    <div class="month-bar">
+      <button class="icon-btn" id="calPrev" aria-label="Previous month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <h2 id="calTitle"></h2>
+      <button class="pill-btn" id="calToday">Today</button>
+      <button class="pill-btn hidden" id="calPdf">PDF</button>
+      <button class="icon-btn" id="calNext" aria-label="Next month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="grid" id="grid"></div>
+    <!-- the month's totals, at the foot of the calendar: received income, paid expenses, balance, and a bar of how much is spent -->
+    <div class="msum">
+      <div><small>Income</small><b class="num inc" id="mIncome"></b></div>
+      <div><small>Expenses</small><b class="num exp" id="mExp"></b></div>
+      <div><small>Balance</small><b class="num" id="mBal"></b></div>
+    </div>
+    <div class="mbar" id="mBarBox">
+      <div class="mbar-t"><i id="mBarPaid"></i><u id="mBarDue"></u></div>
+      <div class="mbar-r"><span id="mDue"></span><span id="mLeft"></span></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="section-h"><h3 id="dayTitle"></h3><span class="num" id="dayTotal"></span></div>
+    <div id="dayList"></div>
+  </div>
+  <div class="card">
+    <div class="section-h"><h3>Next 7 days</h3><span class="num neg" id="nextTotal"></span></div>
+    <div id="nextList"></div>
+  </div>
+</main>
+
+<!-- To-do -->
+<main id="v-todo" class="hidden">
+  <div class="tiles two">
+    <div class="tile e"><small>Due this month</small><b class="num" id="dueMonth"></b><em id="dueMonthN"></em></div>
+    <div class="tile e"><small>Overdue</small><b class="num" id="dueLate"></b><em id="dueLateN"></em></div>
+  </div>
+  <div class="fbar" data-view="todo">
+    <label class="fsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" placeholder="Filter" aria-label="Filter"><button type="button" class="fclear hidden" aria-label="Clear">✕</button></label>
+    <div class="chips"><button type="button" data-c="all" class="on">All</button><button type="button" data-c="late">Overdue</button><button type="button" data-c="week">Next 7 days</button><button type="button" data-c="later">Later</button></div>
+  </div>
+  <div class="card" id="todoList"></div>
+</main>
+
+<!-- Search: one field over everything; with nothing typed, every section of the app -->
+<main id="v-find" class="hidden">
+  <label class="fsearch gsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" id="gq" placeholder="Search everything" aria-label="Search everything"><button type="button" class="fclear hidden" id="gqClear" aria-label="Clear">✕</button></label>
+  <div id="gRes" class="hidden"></div>
+  <div id="findBody"><div class="card"><div class="empty">Search entries of any date, notes and leave.</div></div></div>
+</main>
+
+<!-- More: every section, the month's PDF and the settings -->
+<main id="v-more" class="hidden">
+  <div class="group nav-list">
+    <button type="button" class="grow gbtn" data-go="exp"><span class="gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5h12v19l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5-2 1.5z"/><path d="M9 8h6M9 11.5h6M9 15h4"/></svg></span><span class="gname">Expenses</span><span class="gdet" id="hnExp"></span><span class="chev">›</span></button>
+    <button type="button" class="grow gbtn" data-go="todo"><span class="gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6h10M10 12h10M10 18h10"/><path d="m3.5 6 1.3 1.3L7 5M3.5 12l1.3 1.3L7 11"/><circle cx="5.2" cy="18" r="1.2"/></svg></span><span class="gname">To-do</span><span class="gdet" id="hnTodo"></span><span class="nbadge hidden" id="hnTodoN"></span><span class="chev">›</span></button>
+    <button type="button" class="grow gbtn" data-go="leave"><span class="gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 0 1 9 9H3a9 9 0 0 1 9-9zM12 12v8.5M9 20.5h6"/></svg></span><span class="gname">Leave</span><span class="gdet" id="hnLeave"></span><span class="chev">›</span></button>
+    <button type="button" class="grow gbtn" data-go="notes"><span class="gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h9l4 4V20a.5.5 0 0 1-.5.5h-12A.5.5 0 0 1 6 20z"/><path d="M9.5 11h6M9.5 14.5h6M9.5 18h3.5"/></svg></span><span class="gname">Notes</span><span class="gdet" id="hnNotes"></span><span class="chev">›</span></button>
+    <button type="button" class="grow gbtn" data-go="search"><span class="gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg></span><span class="gname">Accounts &amp; search</span><span class="chev">›</span></button>
+  </div>
+  <div class="group nav-list">
+    <button type="button" class="grow gbtn" id="findPdf"><span class="gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h8l4 4V20a.5.5 0 0 1-.5.5h-11A.5.5 0 0 1 6 20z"/><path d="M9 13h6M9 16.5h4"/></svg></span><span class="gname">PDF of the month</span><span class="gdet" id="hnPdf"></span><span class="chev">›</span></button>
+  </div>
+  <div class="group nav-list">
+    <button type="button" class="grow gbtn" data-go="settings"><span class="gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span><span class="gname">Settings</span><span class="chev">›</span></button>
+  </div>
+  <!-- the app, its version and its maker, at the foot of More -->
+  <div class="about"><img src="icon96.png" alt=""><b>Calendarium <em id="aboutVer"></em></b><span id="aboutBy"></span></div>
+</main>
+
+<!-- Expenses: one month at a time -->
+<main id="v-exp" class="hidden">
+  <div class="card">
+    <div class="month-bar">
+      <button class="icon-btn" id="expPrev" aria-label="Previous month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <h2 id="expTitle"></h2>
+      <button class="pill-btn" id="expToday">Today</button>
+      <button class="icon-btn" id="expNext" aria-label="Next month"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+    <div class="msum">
+      <div class="mrow"><span>Income</span><b class="num" id="exInc"></b></div>
+      <div class="mrow"><span>Expenses<small id="exDue"></small></span><b class="num" id="exExp"></b></div>
+      <div class="mrow tot"><span>Left over</span><b class="num" id="exBal"></b></div>
+    </div>
+  </div>
+  <div class="fbar" data-view="exp">
+    <label class="fsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" placeholder="Filter" aria-label="Filter"><button type="button" class="fclear hidden" aria-label="Clear">✕</button></label>
+    <div class="chips"><button type="button" data-c="all" class="on">All</button><button type="button" data-c="paid">filter|Paid</button><button type="button" data-c="due">filter|Pending</button></div>
+  </div>
+  <div class="card" id="expList"></div>
+</main>
+
+<!-- Notes: no date, no amount -->
+<main id="v-notes" class="hidden">
+  <div class="fbar" data-view="notes">
+    <label class="fsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" placeholder="Filter" aria-label="Filter"><button type="button" class="fclear hidden" aria-label="Clear">✕</button></label>
+    <div class="chips"><button type="button" data-c="open" class="on">Open</button><button type="button" data-c="all">All</button><button type="button" data-c="done">notes|Done</button></div>
+  </div>
+  <div class="card" id="notesList"></div>
+</main>
+
+<!-- Search -->
+<main id="v-search" class="hidden">
+  <div class="card" id="accCard">
+    <div class="section-h"><h3>Accounts</h3><span style="font-size:12px;font-weight:600;color:var(--muted)">Balance</span></div>
+    <div id="accList"></div>
+  </div>
+  <div class="search-box">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input type="search" id="q" placeholder="Description, account, amount…" autocomplete="off">
+    <button class="pill-btn hidden" id="searchPdf">PDF</button>
+  </div>
+  <div class="chips" id="searchChips">
+    <button data-f="all" class="on">All</button>
+    <button data-f="expense">Expenses</button>
+    <button data-f="income">Income</button>
+    <button data-f="pending">Pending</button>
+  </div>
+  <div class="filters">
+    <div class="full"><label for="qAcc">Account</label><select class="inp" id="qAcc"></select></div>
+    <div><label for="qFrom">From</label><input type="date" id="qFrom"></div>
+    <div><label for="qTo">To</label><input type="date" id="qTo"></div>
+  </div>
+  <div class="tiles">
+    <div class="tile i"><small>Income</small><b class="num" id="sIncome"></b></div>
+    <div class="tile e"><small>Expenses</small><b class="num" id="sExp"></b></div>
+    <div class="tile"><small>Entries</small><b class="num" id="sCount"></b></div>
+  </div>
+  <div class="card" id="searchList"></div>
+</main>
+
+
+<!-- Leave -->
+<main id="v-leave" class="hidden">
+  <div class="fbar" data-view="leave">
+    <label class="fsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="search" placeholder="Filter" aria-label="Filter"><button type="button" class="fclear hidden" aria-label="Clear">✕</button></label>
+    <div class="chips"></div>
+  </div>
+  <div class="lv-grid" id="lvCards"></div>
+  <div class="card">
+    <div class="section-h"><h3>Annual allowance</h3><button type="button" class="pill-btn" id="lvAllowEdit">Edit</button></div>
+    <div id="lvAllowList"></div>
+    <p class="hint" style="margin:0;padding:0 16px 12px" id="lvAllowHint"></p>
+  </div>
+  <div class="card">
+    <div class="section-h"><h3>Leave taken</h3><span class="num" id="lvTakenN" style="font-weight:600;color:var(--muted);font-size:13px"></span></div>
+    <div id="lvList"></div>
+  </div>
+  <div class="card">
+    <div class="section-h"><h3>Days granted</h3></div>
+    <div id="lvCredits"></div>
+  </div>
+</main>
+
+<!-- Annual allowance editor -->
+<div class="sheet-bg" id="alBg">
+  <form class="sheet" id="alForm" autocomplete="off">
+    <p class="hint" id="alHint" style="margin:-6px 0 8px"></p>
+    <div id="alRows"></div>
+    <div class="al-row al-new"><input type="text" id="alNewType" placeholder="Add a type"><input type="text" inputmode="decimal" id="alNewDays" placeholder="days"></div>
+    <div class="sheet-nav top"><button type="button" class="nav-text" id="alCancel">Cancel</button><h2>Annual allowance</h2><button type="submit" class="nav-text strong">Save</button></div>
+  </form>
+</div>
+
+<!-- Leave editor -->
+<div class="sheet-bg" id="lvBg">
+  <form class="sheet" id="lvForm" autocomplete="off">
+    <div class="seg" id="lvMode">
+      <button type="button" data-m="take" class="on">Take leave</button>
+      <button type="button" data-m="grant">Add days</button>
+    </div>
+    <!-- one-line rows, like the entry form -->
+    <div class="group">
+      <div class="frow"><label for="lvType">Type</label><input type="text" id="lvType" list="lvTypes" placeholder="e.g. Κανονική"></div>
+      <div class="frow"><label for="lvNote">Note <small>(optional)</small></label><input type="text" id="lvNote" placeholder="e.g. 2026.05.28"></div>
+    </div>
+    <datalist id="lvTypes"></datalist>
+    <div class="group lv-take">
+      <div class="frow"><label for="lvFrom">From</label><input type="date" id="lvFrom"></div>
+      <div class="frow"><label for="lvTo">To</label><input type="date" id="lvTo"></div>
+    </div>
+    <span id="lvHalf" hidden></span><!-- no half-day choice any more; an old half day keeps its 0.5 when edited -->
+    <div class="group lv-grant hidden">
+      <div class="frow"><label for="lvDate">Date</label><input type="date" id="lvDate"></div>
+      <div class="frow"><label for="lvDays">Days</label><input type="text" inputmode="decimal" id="lvDays" placeholder="e.g. 25"></div>
+    </div>
+    <div class="lv-calc" id="lvCalc"></div>
+    <div class="sheet-nav top"><button type="button" class="nav-text" id="lvCancel">Cancel</button><h2 id="lvTitle">Leave</h2><span class="nav-text nav-spacer" aria-hidden="true">Cancel</span></div>
+    <div class="save-bar"><button type="button" class="act red hidden" id="lvDel">Delete</button><button type="submit" class="save-main">Save</button></div>
+  </form>
+</div>
+
+<!-- Entry editor -->
+<div class="sheet-bg" id="editBg">
+  <form class="sheet" id="editForm" autocomplete="off">
+    <div class="sheet-nav"><button type="button" class="nav-text" id="cancelBtn">Cancel</button><h2 id="editTitle">New entry</h2><span class="nav-text nav-spacer" aria-hidden="true">Cancel</span></div>
+    <div id="fKindRow">
+      <div class="seg" id="fKind">
+        <button type="button" data-k="expense">Expense</button>
+        <button type="button" data-k="income">Income</button>
+        <button type="button" data-k="reminder">Reminder</button>
+        <button type="button" data-k="note">Note</button>
+      </div>
+    </div>
+    <div class="group">
+      <div class="frow desc-f"><input type="text" id="fDesc" placeholder="Description" aria-label="Description"></div>
+      <div class="frow note-f hidden"><textarea id="fNoteTxt" placeholder="Note" aria-label="Note"></textarea></div>
+      <div class="frow money-f"><label for="fSum">Amount <small id="fSumHint">(optional)</small></label><input type="text" inputmode="decimal" id="fSum" placeholder="0,00"></div>
+    </div>
+    <div class="group date-g">
+      <div class="frow"><label for="fDate">Date</label><input type="date" id="fDate" required></div>
+      <div class="frow"><label for="fTime">Time <small>(optional)</small></label><div class="time-wrap"><input type="time" id="fTime"><button type="button" class="clear-t" id="fTimeClr" aria-label="Clear time">×</button></div></div>
+      <div class="frow rem-f"><label for="fPlace">Location</label><input type="text" id="fPlace" placeholder="Optional" autocomplete="street-address"><button type="button" class="map-btn hidden" id="fPlaceMap" aria-label="Open in maps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></button></div>
+      <div class="frow money-f"><label for="fAcc">Account</label><input type="text" id="fAcc" list="accOptions" placeholder="Optional"></div>
+      <div class="frow money-f"><label for="fInst">Installment no.</label><input type="text" inputmode="numeric" id="fInst" placeholder="e.g. 2"></div>
+      <div class="frow money-f"><label for="fOf">Total installments</label><input type="text" inputmode="numeric" id="fOf" placeholder="e.g. 12"></div>
+    </div>
+    <datalist id="accOptions"></datalist>
+    <div class="group">
+      <label class="frow toggle" id="fPaidL"><span id="fPaidT">Paid</span><span class="check" id="fPaid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg></span></label>
+    </div>
+    <!-- Save stays at the bottom, within reach of the thumb, and rides above the keyboard -->
+    <!-- one row: Delete farthest from the thumb (and it still asks first), Save where the thumb rests -->
+    <div class="save-bar"><button type="button" class="act red hidden" id="delBtn">Delete</button><button type="button" class="act hidden" id="dupBtn">Duplicate</button><button type="submit" class="save-main" id="saveBtn">Save</button></div>
+  </form>
+</div>
+
+<!-- Settings: a tab of its own, in grouped lists -->
+<div id="setBg" class="hidden"></div>
+<main id="v-settings" class="hidden">
+  <form id="setForm" autocomplete="off">
+    <div class="glabel">General</div>
+    <div class="group">
+      <div class="grow"><span class="gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span><span class="gname">Language</span>
+        <div class="seg mini" id="langSeg"><button type="button" data-lang="el">Ελληνικά</button><button type="button" data-lang="en">English</button></div></div>
+      <div class="grow wrap"><span class="gic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 1 0 0 18z"/><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span><span class="gname">Appearance</span>
+        <div class="seg mini full" id="themeSeg"><button type="button" data-th="auto">Auto</button><button type="button" data-th="light">Light</button><button type="button" data-th="dark">Dark</button></div></div>
+      <div class="grow"><span class="gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M17 6.5A7 7 0 1 0 17 17.5M4 10h9M4 14h9"/></svg></span><label class="gname" for="sCur">Currency symbol</label>
+        <input type="text" id="sCur" class="gval" maxlength="4" placeholder="€"></div>
+    </div>
+    <div class="glabel">Storage</div>
+    <div class="group">
+      <div class="grow"><span class="gic and-only"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span><span class="gic not-and"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16.5V20"/></svg></span><span class="gname"><span class="and-only">On this phone</span><span class="not-and">On this computer</span><span id="fileInfo" class="gsub"></span></span><span class="gwhen" id="fileWhen"></span></div>
+      <div class="grow hidden and-only" id="cloudRow"><span class="gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 9.4 4.3 4.3 0 0 0 7 18z"/></svg></span><span class="gname"><span id="cloudProv"></span><span id="cloudName" class="gsub"></span></span><span class="gwhen" id="cloudWhen"></span></div>
+      <button type="button" class="grow gbtn and-desk" id="saveNow"><span class="gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="gname">Save it now</span></button>
+      <button type="button" class="grow gbtn desk-only hidden" id="deskAllow"><span class="gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg></span><span class="gname">Allow access to the file</span><span class="chev">›</span></button>
+      <button type="button" class="grow gbtn desk-only" id="deskOpen"><span class="gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg></span><span class="gname" id="deskOpenT">Open an existing file</span><span class="chev">›</span></button>
+      <button type="button" class="grow gbtn desk-only" id="deskNew"><span class="gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h8l4 4V20a.5.5 0 0 1-.5.5h-11A.5.5 0 0 1 6 20z"/><path d="M12 10.5v6M9 13.5h6"/></svg></span><span class="gname">New file</span><span class="chev">›</span></button>
+      <button type="button" class="grow gbtn desk-only hidden" id="deskUnlink"><span class="gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></span><span class="gname red">Disconnect the file</span></button>
+      <button type="button" class="grow gbtn and-only" id="cloudPick"><span class="gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 9.4 4.3 4.3 0 0 0 7 18z"/></svg></span><span class="gname" id="cloudPickT">Choose cloud location</span><span class="chev">›</span></button>
+      <button type="button" class="grow gbtn hidden and-only" id="cloudStop"><span class="gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></span><span class="gname red">Stop cloud copy</span></button>
+    </div>
+    <div class="gfoot desk-only">Choose the file this computer saves to. To bring in the phone's entries, import its cloud backup (Import, below). Changes made here don't reach the phone.</div>
+    <div class="gfoot and-only">Every change is saved to both. The cloud copy is uploaded as soon as there is a connection. You can choose any service your phone offers: Google Drive, Dropbox, OneDrive…</div>
+    <div class="gfoot and-only">Kept up to date after every change, in the same layout as your own sheet (Ημερομηνία, Κατηγορία, Λογαριασμός, Περιγραφή, Δόση, Δόσεις, Ποσό, plus Ώρα for the time). Edits made in the file are not read back into the app.</div>
+    <div class="gfoot not-and">Kept up to date after every change, in the same layout as your own sheet (Ημερομηνία, Κατηγορία, Λογαριασμός, Περιγραφή, Δόση, Δόσεις, Ποσό, plus Ώρα for the time). When the shared file is newer than what the app has (saved by another device), the app offers to load it.</div>
+    <div class="glabel">Copies</div>
+    <div class="group">
+      <button type="button" class="grow gbtn" id="exportBtn"><span class="gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 14v5h14v-5"/></svg></span><span class="gname">Export</span><span class="chev">›</span></button>
+      <button type="button" class="grow gbtn" id="importBtn"><span class="gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 15V3M7.5 10.5 12 15l4.5-4.5M5 14v5h14v-5"/></svg></span><span class="gname">Import</span><span class="chev">›</span></button>
+      <button type="button" class="grow gbtn hidden" id="undoImport"></button>
+    </div>
+    <div class="gfoot">Export saves all entries and leave as an Excel file wherever you choose (Downloads, Google Drive, email…). Import reads an Excel file in the same layout, including a leave file on its own.</div>
+    <button type="submit" class="hidden">Done</button>
+  </form>
+</main>
+
+<!-- The shared file was saved by another device since this one last saved it -->
+<div class="sheet-bg" id="syncBg">
+  <div class="sheet">
+    <h2>The file has changed</h2>
+    <p class="hint" id="syncTxt" style="margin:8px 0 14px;text-align:center"></p>
+    <div class="save-bar"><button type="button" class="act" id="syncKeep">Keep this</button><button type="button" class="save-main" id="syncLoad">Load the file</button></div>
+    <p class="gfoot" style="text-align:center;margin-top:-4px">Loading replaces what the app has; Settings → Undo last import brings it back.</p>
+  </div>
+</div>
+
+<!-- Import preview -->
+<div class="sheet-bg" id="impBg">
+  <div class="sheet">
+    <h2>Import spreadsheet</h2>
+    <p class="hint" id="impName" style="margin:-6px 0 12px"></p>
+    <div class="tiles" id="impTiles" style="margin:0 0 10px">
+      <div class="tile e"><small>Expenses</small><b class="num" id="impExp"></b></div>
+      <div class="tile i"><small>Income</small><b class="num" id="impInc"></b></div>
+      <div class="tile"><small>Reminders</small><b class="num" id="impRem"></b></div>
+    </div>
+    <p class="lv-calc hidden" id="impLeave" style="margin:0 0 10px"></p>
+    <p class="hint" id="impInfo" style="margin-top:0"></p>
+    <div class="imp-choice">
+      <button type="button" class="btn primary" id="impReplace"></button>
+      <button type="button" class="btn ghost" id="impAdd"></button>
+      <button type="button" class="btn ghost" id="impCancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Change type -->
+<div class="sheet-bg" id="kindBg">
+  <div class="sheet">
+    <h2>Change type</h2>
+    <p class="hint" id="kindFor" style="margin:-6px 0 12px"></p>
+    <div class="kind-list">
+      <button type="button" data-set="expense" class="k-expense">Expense</button>
+      <button type="button" data-set="income" class="k-income">Income</button>
+      <button type="button" data-set="reminder" class="k-reminder">Reminder</button>
+    </div>
+    <div class="actions"><button type="button" class="btn ghost" id="kindCancel">Cancel</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div id="print"></div>
+
+<script src="fflate.js"></script>
+<script src="seed.js"></script>
+<script src="i18n.js"></script>
+<script>
+(function(){
+'use strict';
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
+};
+// Shown at the bottom of Settings. APP_VERSION is what people see; Android's own version number keeps counting up underneath.
+const APP_VERSION = '1.14', APP_AUTHOR = 'Dimitrios Grigoropoulos', APP_YEAR = 2026;
+let cfg = store.get('cfg', {cur:'€'});
+// ---------- light / dark ----------
+// Auto follows the phone (asked from Android, which knows its dark-mode setting); Light and Dark are fixed.
+function phoneIsDark(){
+  try { if(window.Android && window.Android.isNight) return !!window.Android.isNight(); } catch(e){}
+  return !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+}
+function applyTheme(){
+  const t = cfg.theme || 'auto', dark = t === 'dark' || (t === 'auto' && phoneIsDark());
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  try { if(window.Android && window.Android.setBars) window.Android.setBars(dark ? '#000000' : '#F2F2F7', !dark); } catch(e){}
+  document.querySelectorAll('#themeSeg button').forEach(b => b.classList.toggle('on', b.dataset.th === t));
+}
+applyTheme();
+let items = store.get('items', []);
+let nextId = store.get('nextId', 1);
+let fileState = store.get('fileState', {name:'Calendarium.xlsx', path:'', saved:null, error:''});
+// The app used to be called Planner and kept its spreadsheet in Documents/Planner/Planner.xlsx.
+// It now writes Documents/Calendarium/Calendarium.xlsx; the old file is left alone as a copy.
+const fileMoved = !/^Calendarium/.test(fileState.name);
+if(fileMoved){ fileState = {name:'Calendarium.xlsx', path:'', saved:null, error:''}; store.set('fileState', fileState); }
+
+// ---------- language ----------
+let LANG = store.get('lang', null) || ((navigator.language || '').toLowerCase().startsWith('el') ? 'el' : 'en');
+const I18N = window.PLANNER_I18N || {el: {}, months: {}, dow: {}};
+function T(key, vars){
+  let s = (LANG !== 'en' && I18N[LANG] && I18N[LANG][key]) || key.replace(/^[a-z]+\|/, '');
+  if(vars) s = s.replace(/\{(\w+)\}/g, (m, k) => k in vars ? vars[k] : m);
+  return s;
+}
+const tn = (n, one, many, vars) => T(n === 1 ? one : many, Object.assign({n}, vars || {}));
+let MONTHS = I18N.months[LANG] || I18N.months.en, DOW = I18N.dow[LANG] || I18N.dow.en, LOC = LANG === 'el' ? 'el-GR' : 'en-GB';
+// texts written in the page itself: translated in place (the English original is kept to switch back)
+function translatePage(){
+  const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for(let n = walk.nextNode(); n; n = walk.nextNode()){
+    if(n.parentNode && n.parentNode.closest && n.parentNode.closest('script,#print')) continue;
+    const raw = n.nodeValue, key = n.__en || raw.trim();
+    if(!key || !(n.__en || (I18N.el && I18N.el[key]))) continue;
+    n.__en = key;
+    const lead = raw.match(/^\s*/)[0], tail = raw.match(/\s*$/)[0];
+    n.nodeValue = lead + T(key) + tail;
+  }
+  document.querySelectorAll('[placeholder],[aria-label]').forEach(el => ['placeholder', 'aria-label'].forEach(a => {
+    if(!el.hasAttribute(a)) return;
+    const k = '__en_' + a, key = el[k] || el.getAttribute(a);
+    if(el[k] || (I18N.el && I18N.el[key])){ el[k] = key; el.setAttribute(a, T(key)); }
+  }));
+  document.querySelectorAll('[data-k],[data-set]').forEach(b => { b.textContent = KLABEL()[b.dataset.k || b.dataset.set]; });
+  document.querySelectorAll('#langSeg button').forEach(b => b.classList.toggle('on', b.dataset.lang === LANG));
+  document.documentElement.lang = LANG;
+}
+function setLang(l){
+  LANG = l; store.set('lang', l);
+  MONTHS = I18N.months[LANG] || I18N.months.en; DOW = I18N.dow[LANG] || I18N.dow.en; LOC = LANG === 'el' ? 'el-GR' : 'en-GB';
+  translatePage(); updateUndo(); render(); syncWidget(); setTitles();
+}
+const iso = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parseIso = s => { const p = s.split('-').map(Number); return new Date(p[0], p[1]-1, p[2]); };
+const today = () => iso(new Date());
+const fmt = n => Math.abs(n).toLocaleString('el-GR',{minimumFractionDigits:2, maximumFractionDigits:2});
+const money = n => (n === null || n === undefined || isNaN(n)) ? '' : (cfg.cur||'') + fmt(n);
+const tone = n => n < -0.004 ? 'neg' : n > 0.004 ? 'pos' : '';
+const signed = money;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fold = s => String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const shortDate = s => parseIso(s).toLocaleDateString(LOC,{weekday:'short', day:'numeric', month:'short'});
+const fullDate = s => parseIso(s).toLocaleDateString(LOC,{day:'numeric', month:'short', year:'numeric'});
+const pdfDate = s => { const p = s.split('-'); return p[2] + '/' + p[1] + '/' + p[0].slice(2); };   // 16/11/26
+const monthKey = (y, m) => y + '-' + String(m+1).padStart(2,'0');
+const isMoney = x => x.kind !== 'reminder' && x.kind !== 'note';
+const isInc = x => x.kind === 'income';
+const label = x => x.description || x.account || '(no description)';
+const KLABEL = () => ({expense: T('kind|Expense'), income: T('kind|Income'), reminder: T('kind|Reminder'), note: T('kind|Note')});
+function toast(msg, err){
+  const t = $('toast'); t.textContent = msg; t.className = 'toast show' + (err ? ' err' : '');
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.className = 'toast', err ? 4200 : 2200);
+}
+// Undo, for a few seconds after a change: everything as it was just before it
+const snap = () => JSON.stringify({items, nextId, leaves, nextLv, notes, nextNote});
+function undoable(msg, before){
+  const t = $('toast');
+  t.innerHTML = `<span>${esc(msg)}</span><button type="button" id="undoBtn">${esc(T('Undo'))}</button>`;
+  t.className = 'toast show with-undo';
+  $('undoBtn').onclick = () => {
+    const b = JSON.parse(before);
+    items = b.items; nextId = b.nextId; leaves = b.leaves; nextLv = b.nextLv; notes = b.notes; nextNote = b.nextNote;
+    persistLeaves(); persistNotes(true); persist(); render(); toast(T('Undone'));
+  };
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.className = 'toast', 6000);
+}
+
+// Totals: income = received income; exp = paid expenses; due = pending expenses
+function totals(list){
+  const t = {income:0, exp:0, due:0, dueN:0};
+  list.forEach(x => {
+    const s = typeof x.sum === 'number' && !isNaN(x.sum) ? x.sum : 0;
+    if(x.kind === 'expense'){ if(x.paid) t.exp += -s; else { t.due += -s; t.dueN++; } }
+    else if(isInc(x) && x.paid) t.income += s;
+  });
+  t.bal = t.income - t.exp;
+  return t;
+}
+
+// ---------- data migration & bundled import ----------
+function migrate(){
+  if(store.get('dataVersion', 1) >= 2) return;
+  // Entries imported by version 1.1 are replaced by the richer version of the same rows.
+  if(store.get('seedV1', false) && Array.isArray(window.PLANNER_SEED_V1_KEYS)){
+    const keys = new Set(window.PLANNER_SEED_V1_KEYS);
+    items = items.filter(x => !keys.has(x.date + '|' + x.description + '|' + x.sum));
+  }
+  items = items.map(x => x.kind ? x : {
+    id: x.id, date: x.date, description: x.description || '', account: '', inst: null, of: null,
+    sum: (typeof x.sum === 'number') ? x.sum : null,
+    kind: (typeof x.sum !== 'number') ? 'reminder' : (x.sum < 0 ? 'expense' : 'income'),
+    paid: !!x.done
+  });
+  store.set('dataVersion', 2);
+  store.set('items', items);
+}
+function dropAccounting(){
+  let n = 0;
+  items.forEach(x => { if(x.kind === 'accounting'){ x.kind = 'income'; n++; } });
+  if(n) store.set('items', items);
+}
+// Bundled spreadsheet: replaces the data bundled by earlier versions (entries typed in the app stay).
+function importSeed(){
+  if(!Array.isArray(window.PLANNER_SEED_V3) || store.get('seedV3', false)) return 0;
+  const fmtKey = n => String(Math.abs(n));
+  const old = new Set(window.PLANNER_OLD_KEYS || []);
+  if(items.length) store.set('undoItems', {items, nextId, at: Date.now(), replaced: true});
+  items = items.filter(x => x.src !== 'sheet' && !(typeof x.sum === 'number' && old.has(x.date + '|' + (x.description || '') + '|' + (x.account || '') + '|' + fmtKey(x.sum))));
+  window.PLANNER_SEED_V3.forEach(x => items.push(Object.assign({id: nextId++}, x)));
+  store.set('seedV2', true); store.set('seedV3', true);
+  return window.PLANNER_SEED_V3.length;
+}
+
+// ---------- spreadsheet (.xlsx) writer ----------
+const CRC = (() => { const t = new Uint32Array(256); for(let n = 0; n < 256; n++){ let c = n; for(let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b){ let c = 0xFFFFFFFF; for(let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function zip(files){
+  const enc = new TextEncoder(), chunks = [], central = []; let off = 0;
+  for(const f of files){
+    const name = enc.encode(f.name), data = enc.encode(f.text), crc = crc32(data);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true);
+    h.setUint16(12, 0x21, true); h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true);
+    h.setUint16(26, name.length, true);
+    chunks.push(new Uint8Array(h.buffer), name, data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true);
+    c.setUint16(14, 0x21, true); c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true);
+    c.setUint16(28, name.length, true); c.setUint32(42, off, true);
+    central.push(new Uint8Array(c.buffer), name);
+    off += 30 + name.length + data.length;
+  }
+  const cdSize = central.reduce((a, b) => a + b.length, 0);
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true);
+  e.setUint32(12, cdSize, true); e.setUint32(16, off, true);
+  const all = chunks.concat(central, [new Uint8Array(e.buffer)]);
+  const out = new Uint8Array(all.reduce((a, b) => a + b.length, 0)); let p = 0;
+  for(const a of all){ out.set(a, p); p += a.length; }
+  return out;
+}
+const xmlEsc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
+function category(x){
+  if(x.kind === 'expense') return x.paid ? 'Δαπάνες' : 'Εκκρεμότητες';
+  if(x.kind === 'income') return x.paid ? 'Έσοδα' : 'Έσοδα (αναμένονται)';
+  return x.paid ? 'Υπενθύμιση (έγινε)' : 'Υπενθύμιση';
+}
+function buildXlsx(){
+  const NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+  const rows = items.slice().sort(byDateAsc);
+  const COLS = 'ABCDEFGHI';
+  const str = (ref, v, s) => `<c r="${ref}" t="inlineStr"${s ? ` s="${s}"` : ''}><is><t xml:space="preserve">${xmlEsc(v)}</t></is></c>`;
+  const num = (ref, v, s) => `<c r="${ref}"${s ? ` s="${s}"` : ''}><v>${v}</v></c>`;
+  const head = ['Ημερομηνία','Κατηγορία','Λογαριασμός','Περιγραφή','Δόση','Δόσεις','Ποσό','Ώρα','Τοποθεσία'];
+  let data = `<row r="1">${head.map((h, i) => str(COLS[i] + '1', h, 1)).join('')}</row>`;
+  rows.forEach((x, i) => {
+    const r = i + 2, p = x.date.split('-').map(Number);
+    const serial = Date.UTC(p[0], p[1]-1, p[2]) / 86400000 + 25569;   // Excel date
+    let c = num('A'+r, serial, 3) + str('B'+r, category(x));
+    if(x.account) c += str('C'+r, x.account);
+    if(x.description) c += str('D'+r, x.description);
+    if(x.inst) c += num('E'+r, x.inst);
+    if(x.of) c += num('F'+r, x.of);
+    if(isMoney(x) && typeof x.sum === 'number' && !isNaN(x.sum)) c += num('G'+r, x.sum, 2);
+    if(x.time) c += str('H'+r, x.time);
+    if(x.place) c += str('I'+r, x.place);
+    data += `<row r="${r}">${c}</row>`;
+  });
+  const widths = [12,16,24,40,7,7,12,8,30];
+  // second sheet: leave, in the same layout as the leave file (Υπόλοιπο = running balance of that type)
+  const lvRows = leaves.slice().sort((a, b) => a.date.localeCompare(b.date) || (b.days > 0) - (a.days > 0) || a.id - b.id);
+  const run = {}; let lvData = `<row r="1">${['Ημερομηνία','Περίοδος','Υπόλοιπο','Περιγραφή','Ημέρες'].map((h, i) => str('ABCDE'[i] + '1', h, 1)).join('')}</row>`;
+  lvRows.forEach((x, i) => {
+    const r = i + 2, p = x.date.split('-').map(Number), k = x.type;
+    if(!isRegular(k) && run[k] && run[k].period !== x.period) run[k] = null;   // extraordinary days don't carry over
+    run[k] = run[k] || {bal: 0, period: x.period}; run[k].bal += x.days; run[k].period = x.period;
+    lvData += `<row r="${r}">${num('A'+r, Date.UTC(p[0], p[1]-1, p[2]) / 86400000 + 25569, 3)}${num('B'+r, x.period)}${num('C'+r, Math.round(run[k].bal * 10) / 10)}${str('D'+r, x.type + (x.note ? ' ' + x.note : ''))}${num('E'+r, x.days)}</row>`;
+  });
+  const files = [
+    {name:'[Content_Types].xml', text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet3.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'},
+    {name:'_rels/.rels', text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+    {name:'xl/workbook.xml', text:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="${NS}" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Δαπάνες" sheetId="1" r:id="rId1"/><sheet name="Άδειες" sheetId="2" r:id="rId3"/><sheet name="Σημειώσεις" sheetId="3" r:id="rId4"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'Δαπάνες'!$A$1:$H$${rows.length + 1}</definedName></definedNames></workbook>`},
+    {name:'xl/_rels/workbook.xml.rels', text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet3.xml"/></Relationships>'},
+    {name:'xl/styles.xml', text:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="${NS}"><numFmts count="2"><numFmt numFmtId="165" formatCode="#,##0.00"/><numFmt numFmtId="166" formatCode="dd/mm/yyyy"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="166" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`},
+    {name:'xl/worksheets/sheet1.xml', text:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="${NS}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w, i) => `<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${data}</sheetData><autoFilter ref="A1:I${rows.length + 1}"/></worksheet>`}
+  ];
+  // third sheet: notes (no date; the day it was written, for reference)
+  let ntData = `<row r="1">${['Σημείωση','Κατάσταση','Γράφτηκε'].map((h, i) => str('ABC'[i] + '1', h, 1)).join('')}</row>`;
+  notes.slice().sort((a, b) => a.id - b.id).forEach((n, i) => {
+    const r = i + 2, p = (n.at || today()).split('-').map(Number);
+    ntData += `<row r="${r}">${str('A'+r, n.text)}${n.done ? str('B'+r, 'Έγινε') : ''}${num('C'+r, Date.UTC(p[0], p[1]-1, p[2]) / 86400000 + 25569, 3)}</row>`;
+  });
+  files.push({name:'xl/worksheets/sheet3.xml', text:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="${NS}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="1" width="60" customWidth="1"/><col min="2" max="2" width="11" customWidth="1"/><col min="3" max="3" width="12" customWidth="1"/></cols><sheetData>${ntData}</sheetData></worksheet>`});
+  files.push({name:'xl/worksheets/sheet2.xml', text:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="${NS}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${[12,9,10,36,8].map((w, i) => `<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${lvData}</sheetData></worksheet>`});
+  return zip(files);
+}
+function toBase64(bytes){ let s = ''; for(let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s); }
+window.__buildXlsx = buildXlsx;
+
+// If Calendarium.xlsx belongs to an earlier install, Android won't let us overwrite it: fall back to Calendarium-2.xlsx etc.
+function writeFile(showToast){
+  if(DESK){ deskWrite(showToast); return true; }
+  if(!window.Android || !window.Android.saveFile){ updateFileInfo(); return false; }
+  const b64 = toBase64(buildXlsx());
+  saveCloud(b64);   // the cloud copy first: it doesn't depend on the phone copy succeeding
+  const names = [fileState.name, 'Calendarium.xlsx', 'Calendarium-2.xlsx', 'Calendarium-3.xlsx', 'Calendarium-4.xlsx'].filter((v, i, a) => a.indexOf(v) === i);
+  let lastErr = '';
+  for(const n of names){
+    const r = String(window.Android.saveFile(n, b64));
+    if(!r.startsWith('ERROR:')){
+      fileState = {name:n, path:r, saved:Date.now(), error:''}; store.set('fileState', fileState);
+      updateFileInfo(); if(showToast) toast(T('Spreadsheet saved')); return true;
+    }
+    lastErr = r.slice(6);
+  }
+  fileState.error = lastErr; store.set('fileState', fileState); updateFileInfo();
+  toast(T('Could not write the spreadsheet: {e}', {e: lastErr}), true);
+  return false;
+}
+let saveTimer = null;
+// ---------- cloud copy ----------
+// A second copy of the same spreadsheet, in a file the user picked with Android's file picker
+// (Google Drive, Dropbox, OneDrive…). Android remembers the permission; the app just writes to it after every save.
+let cloud = store.get('cloud', {on:false, name:'', prov:'', saved:null, error:false});
+function provName(a){
+  a = (a || '').toLowerCase();
+  if(a.includes('com.google.android.apps.docs')) return 'Google Drive';
+  if(a.includes('dropbox')) return 'Dropbox';
+  if(a.includes('onedrive') || a.includes('skydrive')) return 'OneDrive';
+  if(a.includes('nextcloud')) return 'Nextcloud';
+  if(a.includes('externalstorage') || a.includes('downloads')) return T('This phone');
+  return T('Cloud');
+}
+function saveCloud(b64){
+  if(!cloud.on || !window.Android || !window.Android.saveCloud) return;
+  // the cloud copy is a backup: always written, never read back
+  const r = String(window.Android.saveCloud(b64));
+  if(r === 'ok'){ cloud.saved = Date.now(); cloud.error = false; cloud.mod = cloudMod() || cloud.mod; cloud.hash = hashStr(b64); }
+  else if(r === 'none') cloud.on = false;
+  else cloud.error = true;
+  store.set('cloud', cloud);
+}
+// A newer time alone doesn't mean someone else saved: Drive moves the time forward on its own once it has
+// uploaded our save. So the file is compared with what this device last wrote; only different content counts.
+function hashStr(t){ let h = 2166136261; for(let i = 0; i < t.length; i++){ h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + ':' + t.length; }
+function hashBytes(b){ let h = 2166136261; for(let i = 0; i < b.length; i++){ h ^= b[i]; h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + ':' + b.length; }
+function cloudIsOurs(m){
+  if(!cloud.hash) return false;
+  const r = cloudRaw();
+  if(r && r[0] !== '!' && hashStr(r) === cloud.hash){ cloud.mod = m; store.set('cloud', cloud); return true; }
+  return false;
+}
+const cloudRaw = () => String(window.Android && window.Android.cloudRead ? window.Android.cloudRead() : '!');
+const cloudMod = () => { try{ return Number(window.Android && window.Android.cloudMod ? window.Android.cloudMod() : 0) || 0; }catch(e){ return 0; } };
+window.onCloudPicked = function(){
+  const info = String(window.Android.cloudInfo ? window.Android.cloudInfo() : '').split('\n');
+  cloud = {on: true, name: info[0] || 'Calendarium.xlsx', prov: provName(info[1]), saved: null, error: false, mod: cloudMod()};
+  store.set('cloud', cloud);
+  writeFile(false); updateFileInfo();
+  toast(cloud.error ? T('Cloud copy not saved') : T('Cloud copy: {p}', {p: cloud.prov}), cloud.error);
+};
+let cloudOpening = false;
+function pickCloudOpen(){
+  if(!window.Android || !window.Android.pickCloudOpen){ toast(T('Update the app to choose an existing file'), true); return; }
+  cloudOpening = true; window.Android.pickCloudOpen();
+}
+// the cloud file's bytes, or null; the reason it could not be read is kept in cloudReadError
+let cloudReadError = '';
+function cloudBytes(){
+  const r = cloudRaw();
+  if(!r || r[0] === '!'){ cloudReadError = r.slice(1); return null; }
+  const bin = atob(r), b = new Uint8Array(bin.length); for(let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
+  cloudReadError = ''; return b;
+}
+function whenStr(ts){
+  const d = new Date(ts), t = d.toLocaleTimeString(LOC, {hour: '2-digit', minute: '2-digit', hour12: false});
+  return iso(d) === today() ? t : d.toLocaleDateString(LOC, {day: 'numeric', month: 'short'}) + ' ' + t;
+}
+// ---------- home-screen widget ----------
+// The widget is drawn by Android, not by this page, so the page hands it ready-made text for today and the
+// coming days: pending expenses and reminders, grouped by day. Android picks the right day itself after
+// midnight, even if the app hasn't been opened.
+function buildWidget(){
+  const td = today(), until = iso(new Date(Date.now() + 62 * 864e5)), from = iso(new Date(Date.now() - 62 * 864e5));
+  const up = s => s.charAt(0).toLocaleUpperCase(LOC) + s.slice(1);   // Τρίτη 24/11, not ΤΡΙΤΗ
+  const wd = d => d.toLocaleDateString(LOC, {weekday: 'long'});
+  const pend = items.filter(x => !x.paid && (x.kind === 'expense' || x.kind === 'reminder') && x.date >= from && x.date <= until).sort(byDateAsc);   // overdue ones too: the widget lists them first
+  const byDay = {};
+  pend.forEach(x => (byDay[x.date] = byDay[x.date] || []).push(x));
+  const short = d => up(d.toLocaleDateString(LOC, {weekday: 'short'})).replace('.', '') + ' ' + iso(d).slice(8) + '/' + iso(d).slice(5, 7);
+  const late = pend.filter(x => x.date < td), lateDue = late.reduce((a, x) => a + (x.kind === 'expense' && typeof x.sum === 'number' ? Math.abs(x.sum) : 0), 0);
+  const days = Object.keys(byDay).sort().slice(0, 60).map(d => {
+    const list = byDay[d], dt = parseIso(d);
+    const due = list.reduce((a, x) => a + (x.kind === 'expense' && typeof x.sum === 'number' ? Math.abs(x.sum) : 0), 0);
+    return {d, lab: up(wd(dt)) + ' ' + d.slice(8) + '/' + d.slice(5, 7), cnt: tn(list.length, '1 pending', '{n} pending'), tot: due ? money(due) : '',
+      items: list.map(x => ({
+        t: esc(label(x)) + (x.inst ? ` <font color="#8a8a8f"><small>${x.inst}${x.of ? '/' + x.of : ''}</small></font>` : ''),
+        a: x.kind === 'expense' && typeof x.sum === 'number' ? money(Math.abs(x.sum)) : (x.time || ''),
+        dl: short(dt), i: String(x.id),          // the widget row opens this entry
+        ...(x.kind === 'reminder' ? {r: 1} : {})
+      }))};
+  });
+  const sun = new Date(2026, 10, 15);   // a Sunday: Android counts the week from Sunday
+  return {
+    dows: [...Array(7)].map((_, i) => up(wd(new Date(sun.getTime() + i * 864e5)))),
+    months: [...Array(12)].map((_, m) => new Date(2026, m, 15).toLocaleDateString(LOC, {day: 'numeric', month: 'long'}).replace(/[\d.,\s]+/g, '')),
+    dowsShort: [...Array(7)].map((_, i) => up(new Date(sun.getTime() + i * 864e5).toLocaleDateString(LOC, {weekday: 'short'})).replace('.', '')),
+    todayLab: up(T('Today')), none: T('Nothing today'), noneToday: esc(T('Nothing planned today. Enjoy it.')),   // the widget always shows Today; this when it is empty empty: T('Nothing pending'),
+    lateLab: T('Overdue'), lateOne: T('1 overdue'), lateMany: T('{n} overdue'), synced: td, lateTot: lateDue ? money(lateDue) : '', days,
+    theme: cfg.theme || 'auto'          // the widget follows the app's Appearance: auto (the phone), light or dark
+  };
+}
+let widgetTimer = null;
+function syncWidget(){
+  clearTimeout(widgetTimer);
+  widgetTimer = setTimeout(() => { try { if(window.Android && window.Android.setWidget) window.Android.setWidget(JSON.stringify(buildWidget())); } catch(e){} }, 400);
+}
+function persist(){
+  if(!store.set('items', items) || !store.set('nextId', nextId)) toast(T('Could not save on this phone'), true);
+  clearTimeout(saveTimer); saveTimer = setTimeout(() => writeFile(false), 300);
+  syncWidget();
+}
+const shortPath = p => { const i = p.indexOf('/Documents/'); return i >= 0 ? p.slice(i + 1) : p; };
+function updateFileInfo(){
+  let info;
+  if(DESK){ deskInfo(); return; }
+  if(!window.Android) info = T('Saving to a file needs Chrome or Edge on a computer, or the Android app. Export still works.');
+  else if(fileState.error) info = T('Last save failed: {e}', {e: fileState.error});
+  else if(fileState.path) info = shortPath(fileState.path);
+  else info = T('{path} (created after your first entry)', {path: 'Documents/Calendarium/' + fileState.name});
+  $('fileInfo').textContent = info;
+  $('fileWhen').textContent = fileState.saved && !fileState.error ? '✓ ' + whenStr(fileState.saved) : '';
+  $('cloudRow').classList.toggle('hidden', !cloud.on);
+  $('cloudStop').classList.toggle('hidden', !cloud.on);
+  $('cloudPickT').textContent = T(cloud.on ? 'Change cloud location' : 'Choose cloud location');
+  $('cloudProv').textContent = cloud.prov; $('cloudName').textContent = cloud.name;
+  $('cloudWhen').textContent = cloud.error ? T('not saved') : (cloud.saved ? '✓ ' + whenStr(cloud.saved) : '');
+  $('cloudWhen').classList.toggle('bad', !!cloud.error);
+  // The header stays clean: the file's place is shown in Settings; here only a problem with saving is shown.
+  $('syncInfo').textContent = fileState.error ? T('Spreadsheet not saved') : (cloud.on && cloud.error ? T('Cloud copy not saved') : '');
+}
+
+// ---------- sharing one file between the phone and a computer ----------
+// The phone writes its cloud copy to a file in Google Drive; a computer (Chrome or Edge) opens the same file.
+// Each side remembers the file's time right after it last saved it. If the file is newer than that when the
+// app opens or comes back to the front, another device saved it: the app offers to load it, and never
+// overwrites it without asking.
+const DESK = !window.Android && 'showOpenFilePicker' in window;
+document.body.classList.add(window.Android ? 'is-android' : DESK ? 'is-desk' : 'is-web');
+let syncPending = null;
+function fileChanged(where, mod){
+  if($('syncBg').classList.contains('open')) return;
+  syncPending = {where, mod}; resetSyncBtn();
+  const name = where === 'cloud' ? cloud.name : desk.name;
+  $('syncTxt').textContent = T('{f} was saved at {when}, after this device last saved it, probably on another device.', {f: name || 'Calendarium.xlsx', when: whenStr(mod)});
+  $('syncBg').classList.add('open');
+}
+async function syncLoad(){
+  const p = syncPending; if(!p) return;
+  let bytes;
+  try{
+    if(p.where === 'cloud'){
+      bytes = cloudBytes();
+      if(!bytes){                                  // e.g. the computer replaced the file, so this link no longer reaches it
+        $('syncTxt').textContent = T('Could not open the file in the cloud ({e}). Choose it again and it will be loaded.', {e: shortErr(cloudReadError)});
+        $('syncLoad').textContent = T('Choose the file'); $('syncLoad').onclick = () => { $('syncBg').classList.remove('open'); syncPending = null; resetSyncBtn(); pickCloudOpen(); };
+        return;
+      }
+    }
+    else bytes = new Uint8Array(await (await deskHandle.getFile()).arrayBuffer());
+    pendingImport = parseXlsx(bytes);
+  }catch(e){ toast(T('Can’t import: {e}', {e: e && e.message || e}), true); return; }
+  if(p.where === 'cloud'){ cloud.mod = p.mod; store.set('cloud', cloud); } else { desk.mod = p.mod; store.set('desk', desk); }
+  $('syncBg').classList.remove('open'); syncPending = null;
+  applyImport(true);                       // saves straight back, so the file and the app agree again
+}
+const shortErr = e => String(e || '').replace(/^[\w.$]+(Exception|Error):\s*/, '').slice(0, 120) || '?';
+function resetSyncBtn(){ $('syncLoad').textContent = T('Load the file'); $('syncLoad').onclick = syncLoad; }
+function syncKeep(){
+  resetSyncBtn();
+  const p = syncPending; if(!p) return;
+  $('syncBg').classList.remove('open'); syncPending = null;
+  if(p.where === 'cloud'){ cloud.mod = p.mod; store.set('cloud', cloud); writeFile(true); } else { desk.mod = p.mod; store.set('desk', desk); deskWrite(true); }
+}
+function syncCheck(){
+  if(document.hidden) return;
+  if(DESK) deskCheck();
+}
+
+// --- on a computer: the file itself, through the browser (Chrome / Edge) ---
+let desk = store.get('desk', {name: '', mod: 0, saved: null, error: ''}), deskHandle = null, deskPerm = false;
+const XLSX_TYPES = [{description: 'Excel', accept: {'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx']}}];
+function idb(mode, fn){
+  return new Promise((ok, no) => { const r = indexedDB.open('calendarium', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => { try{ const tx = r.result.transaction('kv', mode), q = fn(tx.objectStore('kv')); tx.oncomplete = () => ok(q && q.result); tx.onerror = () => no(tx.error); }catch(e){ no(e); } };
+    r.onerror = () => no(r.error); });
+}
+async function deskStart(){
+  try{ deskHandle = await idb('readonly', st => st.get('file')) || null; }catch(e){ deskHandle = null; }
+  if(deskHandle){ try{ deskPerm = (await deskHandle.queryPermission({mode: 'readwrite'})) === 'granted'; }catch(e){ deskPerm = false; } }
+  updateFileInfo();
+  if(deskPerm) deskCheck();
+}
+async function deskAllow(){
+  if(!deskHandle) return;
+  try{ deskPerm = (await deskHandle.requestPermission({mode: 'readwrite'})) === 'granted'; }catch(e){ deskPerm = false; }
+  updateFileInfo();
+  if(deskPerm) deskCheck();
+}
+async function deskIsOurs(f){
+  if(!desk.hash) return false;
+  if(hashBytes(new Uint8Array(await f.arrayBuffer())) !== desk.hash) return false;
+  desk.mod = f.lastModified; store.set('desk', desk); return true;
+}
+async function deskCheck(){
+  if(!deskHandle || !deskPerm) return;
+  try{ const f = await deskHandle.getFile();
+    if(desk.mod && f.lastModified > desk.mod + 2000 && !(await deskIsOurs(f))) fileChanged('desk', f.lastModified);
+  }catch(e){ desk.error = e.message || String(e); updateFileInfo(); }
+}
+let deskBusy = Promise.resolve();
+function deskWrite(showToast){
+  deskBusy = deskBusy.then(async () => {
+    if(!deskHandle || !deskPerm){ updateFileInfo(); return; }
+    try{
+      const f = await deskHandle.getFile();
+      if(desk.mod && f.lastModified > desk.mod + 2000 && !(await deskIsOurs(f))){ fileChanged('desk', f.lastModified); return; }   // saved elsewhere: ask first
+      const bytes = buildXlsx();
+      const w = await deskHandle.createWritable(); await w.write(bytes); await w.close();
+      const g = await deskHandle.getFile();
+      desk = {name: g.name, mod: g.lastModified, saved: Date.now(), error: '', hash: hashBytes(bytes)};
+    }catch(e){ desk.error = (e && e.message) || String(e); }
+    store.set('desk', desk); updateFileInfo();
+    if(desk.error) toast(T('Could not write the spreadsheet: {e}', {e: desk.error}), true);
+    else if(showToast) toast(T('Spreadsheet saved'));
+  });
+  return deskBusy;
+}
+async function deskLink(h, readIt){
+  try{ if((await h.requestPermission({mode: 'readwrite'})) !== 'granted') return; }catch(e){ return; }
+  deskHandle = h; deskPerm = true;
+  try{ await idb('readwrite', st => st.put(h, 'file')); }catch(e){}
+  const f = await h.getFile();
+  desk = {name: f.name, mod: f.lastModified, saved: null, error: ''}; store.set('desk', desk);
+  updateFileInfo();
+  let res = null;
+  if(readIt && f.size){ try{ res = parseXlsx(new Uint8Array(await f.arrayBuffer())); }catch(e){ res = null; } }
+  if(res) showImport(new Uint8Array(await f.arrayBuffer()), f.name);   // the file already has data: Replace or Add, as with any import
+  else deskWrite(true);
+}
+async function deskOpen(){ try{ const [h] = await window.showOpenFilePicker({types: XLSX_TYPES, excludeAcceptAllOption: true}); await deskLink(h, true); }catch(e){} }
+async function deskNew(){ try{ const h = await window.showSaveFilePicker({suggestedName: 'Calendarium.xlsx', types: XLSX_TYPES}); await deskLink(h, false); }catch(e){} }
+async function deskUnlink(){
+  deskHandle = null; deskPerm = false; desk = {name: '', mod: 0, saved: null, error: ''}; store.set('desk', desk);
+  try{ await idb('readwrite', st => st.delete('file')); }catch(e){}
+  updateFileInfo(); toast(T('The app no longer saves to that file'));
+}
+function deskInfo(){
+  const linked = !!deskHandle;
+  $('fileInfo').textContent = !linked ? T('No file chosen yet') : desk.error ? T('Last save failed: {e}', {e: desk.error}) : (desk.name || 'Calendarium.xlsx') + (deskPerm ? '' : ' · ' + T('needs your permission'));
+  $('fileWhen').textContent = linked && deskPerm && desk.saved && !desk.error ? '✓ ' + whenStr(desk.saved) : '';
+  $('deskAllow').classList.toggle('hidden', !linked || deskPerm);
+  $('deskUnlink').classList.toggle('hidden', !linked);
+  $('saveNow').classList.toggle('hidden', !linked || !deskPerm);
+  $('deskOpenT').textContent = T(linked ? 'Open another file' : 'Open an existing file');
+  const need = linked && !deskPerm, si = $('syncInfo');
+  si.textContent = need ? T('Tap to reconnect the spreadsheet') : desk.error ? T('Spreadsheet not saved') : '';
+  si.classList.toggle('tap', need); si.onclick = need ? deskAllow : null;
+}
+
+// ---------- reading an .xlsx file (import) ----------
+const COLMAP = {
+  date: ['ημερομηνια','date','ημ/νια'], year: ['ετος','year'], month: ['μηνας','month'], day: ['ημερα','day'],
+  category: ['κατηγορια','category','τυπος','type'], account: ['λογαριασμος','διαμεσος','account'],
+  description: ['περιγραφη','description'], inst: ['δοση','installment','installment no.'],
+  of: ['δοσεις','installments','total installments'], amount: ['ποσο','amount','sum'], time: ['ωρα','time'], place: ['τοποθεσια','location','place']
+};
+// Returns every sheet of an .xlsx file as {name, rows}.
+function readSheets(bytes){
+  let files;
+  try{ files = fflate.unzipSync(bytes); }catch(e){ throw new Error(T('This is not an Excel (.xlsx) file')); }
+  const text = name => files[name] ? new TextDecoder().decode(files[name]) : null;
+  const xml = t => new DOMParser().parseFromString(t, 'application/xml');
+  const all = (node, tag) => Array.from(node.getElementsByTagNameNS('*', tag));
+  if(!text('xl/workbook.xml')) throw new Error(T('This is not an Excel (.xlsx) file'));
+  const relDoc = text('xl/_rels/workbook.xml.rels') ? xml(text('xl/_rels/workbook.xml.rels')) : null;
+  const shared = text('xl/sharedStrings.xml') ? all(xml(text('xl/sharedStrings.xml')), 'si').map(si => all(si, 't').map(t => t.textContent).join('')) : [];
+  return all(xml(text('xl/workbook.xml')), 'sheet').map((sheet, i) => {
+    const rid = sheet.getAttribute('r:id') || sheet.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+    let path = 'xl/worksheets/sheet' + (i + 1) + '.xml';
+    const rel = relDoc && rid && all(relDoc, 'Relationship').find(r => r.getAttribute('Id') === rid);
+    if(rel){ const tg = rel.getAttribute('Target'); path = tg.startsWith('/') ? tg.slice(1) : 'xl/' + tg.replace(/^\.\//, ''); }
+    const ws = text(path), rows = [];
+    if(ws) all(xml(ws), 'row').forEach(r => {
+      const row = [];
+      all(r, 'c').forEach(c => {
+        const ref = c.getAttribute('r') || '', col = ref.replace(/\d+/g, '').split('').reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0) - 1;
+        const t = c.getAttribute('t'), v = all(c, 'v')[0];
+        let val = null;
+        if(t === 's') val = v ? shared[Number(v.textContent)] : null;
+        else if(t === 'inlineStr') val = all(c, 't').map(x => x.textContent).join('');
+        else if(t === 'str' || t === 'd') val = v ? v.textContent : null;
+        else if(t === 'b') val = v ? v.textContent === '1' : null;
+        else if(t === 'e') val = null;                               // #N/A, #VALUE! ...
+        else if(v) val = Number(v.textContent);
+        if(col >= 0) row[col] = val;
+      });
+      rows.push(row);
+    });
+    return {name: sheet.getAttribute('name') || '', rows};
+  });
+}
+// A leave sheet has "Ημέρες" and "Περιγραφή" columns (like the leave file), and no "Ποσό".
+const LVMAP = {date: ['ημερομηνια', 'date'], period: ['περιοδος', 'period'], desc: ['περιγραφη', 'description', 'τυπος', 'type'], days: ['ημερες', 'days']};
+function leaveHeader(rows){
+  return rows.findIndex(r => r && (() => { const h = r.map(c => typeof c === 'string' ? fold(c).trim() : '');
+    return h.some(x => LVMAP.days.includes(x)) && h.some(x => LVMAP.desc.includes(x)) && !h.some(x => COLMAP.amount.includes(x)); })());
+}
+// A notes sheet has a "Σημείωση" (note) column and no date or amount column.
+const NTMAP = {text: ['σημειωση', 'note', 'σημειωσεις', 'notes'], state: ['κατασταση', 'status', 'state'], at: ['γραφτηκε', 'written', 'created']};
+function noteHeader(rows){
+  return rows.findIndex(r => r && (() => { const h = r.map(c => typeof c === 'string' ? fold(c).trim() : '');
+    return h.some(x => NTMAP.text.includes(x)) && !h.some(x => COLMAP.date.includes(x) || COLMAP.amount.includes(x)); })());
+}
+function rowsToNotes(rows, hi){
+  const col = {};
+  rows[hi].forEach((h, i) => { const k = Object.keys(NTMAP).find(k => NTMAP[k].includes(fold(h).trim())); if(k && !(k in col)) col[k] = i; });
+  const out = [];
+  rows.slice(hi + 1).forEach(r => {
+    const get = k => r && k in col ? r[col[k]] : null;
+    const text = String(get('text') == null ? '' : get('text')).trim();
+    if(!text) return;
+    const st = fold(get('state') || '').trim();
+    out.push({text, done: /^(εγινε|done|yes|ναι|✓)/.test(st), at: excelDate(get('at')) || today()});
+  });
+  return out;
+}
+function rowsToLeaves(rows, hi){
+  const col = {};
+  rows[hi].forEach((h, i) => { const k = Object.keys(LVMAP).find(k => LVMAP[k].includes(fold(h).trim())); if(k && !(k in col)) col[k] = i; });
+  const out = []; let skipped = 0;
+  rows.slice(hi + 1).forEach(r => {
+    if(!r || !r.some(c => c !== null && c !== undefined && c !== '')) return;
+    const get = k => k in col ? r[col[k]] : null;
+    const date = excelDate(get('date')), desc = String(get('desc') == null ? '' : get('desc')).trim();
+    if(!date || !desc){ skipped++; return; }
+    const m = desc.match(/^(.*?)\s+(\d{4}[.\/-]\d{1,2}[.\/-]\d{1,2})$/);
+    const raw = get('days'), n = typeof raw === 'number' ? raw : (raw === null || raw === '' ? null : signedAmount(raw));
+    if(n === 0 || (n !== null && isNaN(n))){ skipped++; return; }
+    const per = parseInt(get('period'), 10);
+    out.push({date, type: lvName(m ? m[1] : desc), note: m ? m[2] : '', days: n === null ? -1 : n,   // an empty "Ημέρες" counts as one day taken
+      period: per > 1900 ? per : +date.slice(0, 4)});
+  });
+  return {leaves: out, skipped};
+}
+function excelDate(v){
+  if(typeof v === 'number' && v > 1){
+    const d = new Date(Math.round((v - 25569) * 864e5));
+    return iso(new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+  }
+  const s = String(v || '').trim(); let m;
+  if((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) return validDate(+m[1], +m[2], +m[3]);
+  if((m = s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})$/))) return validDate(m[3].length === 2 ? 2000 + +m[3] : +m[3], +m[2], +m[1]);
+  return null;
+}
+function validDate(y, mo, d){
+  const dt = new Date(y, mo - 1, d);
+  return (dt.getFullYear() === y && dt.getMonth() === mo - 1 && dt.getDate() === d) ? iso(dt) : null;
+}
+function excelTime(v){
+  if(typeof v === 'number' && v >= 0 && v < 1){ const m = Math.round(v * 1440); return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
+  const m = String(v || '').trim().match(/^(\d{1,2})[:.](\d{2})/);
+  return m && +m[1] < 24 ? m[1].padStart(2, '0') + ':' + m[2] : '';
+}
+function signedAmount(v){
+  if(typeof v === 'number') return Math.round(v * 100) / 100;
+  const s = String(v == null ? '' : v).trim().replace(/€/g, ''); if(!s) return null;
+  const n = parseSum(s); if(n === null || isNaN(n)) return null;
+  return /^\s*[−-]/.test(s) ? -n : n;
+}
+// Turns the sheet's rows into entries. Amounts keep the sign written in the file.
+function rowsToEntries(rows){
+  const hi = rows.findIndex(r => r && r.some(c => typeof c === 'string' && (COLMAP.date.includes(fold(c).trim()) || COLMAP.year.includes(fold(c).trim()))));
+  if(hi < 0) throw new Error(T('No “Ημερομηνία” (date) column found in the first row'));
+  const col = {};
+  rows[hi].forEach((h, i) => { const k = Object.keys(COLMAP).find(k => COLMAP[k].includes(fold(h).trim())); if(k && !(k in col)) col[k] = i; });
+  const out = [], td = today(); let skipped = 0;
+  rows.slice(hi + 1).forEach(r => {
+    if(!r || !r.some(c => c !== null && c !== undefined && c !== '')) return;
+    const get = k => k in col ? r[col[k]] : null;
+    const date = 'date' in col ? excelDate(get('date')) : validDate(+get('year'), +get('month'), +get('day'));
+    if(!date){ skipped++; return; }
+    const cat = fold(get('category') || '').trim(), sum = signedAmount(get('amount'));
+    const desc = String(get('description') == null ? '' : get('description')).trim();
+    const account = String(get('account') == null ? '' : get('account')).trim();
+    let kind, paid;
+    if(/^(δαπαν|expense)/.test(cat)){ kind = 'expense'; paid = true; }
+    else if(/^(εκκρεμ|pending)/.test(cat)){ kind = 'expense'; paid = false; }
+    else if(/^(εσοδ|income)/.test(cat)){ kind = 'income'; paid = !cat.includes('αναμεν') && !cat.includes('expected'); }
+    else if(/^(υπενθυμ|reminder)/.test(cat)){ kind = 'reminder'; paid = cat.includes('εγινε') || cat.includes('done'); }
+    else if(sum === null){ kind = 'reminder'; paid = false; }
+    else { kind = sum < 0 ? 'expense' : 'income'; paid = date <= td; }
+    if(kind !== 'reminder' && sum === null){ skipped++; return; }
+    if(!desc && !account){ skipped++; return; }
+    const inst = parseInt(get('inst'), 10), of = parseInt(get('of'), 10);
+    out.push({date, time: excelTime(get('time')), kind, paid, description: desc, account,
+      inst: inst > 0 ? inst : null, of: of > 0 ? of : null, sum: kind === 'reminder' ? (sum === null ? null : sum) : sum,
+      place: String(get('place') == null ? '' : get('place')).trim() || undefined});
+  });
+  return {entries: out, skipped};
+}
+
+// ---------- export & import ----------
+let pendingImport = null;
+function exportSheet(){
+  const name = 'Calendarium ' + today() + '.xlsx';
+  if(window.Android && window.Android.exportFile){ window.Android.exportFile(name, toBase64(buildXlsx())); return; }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([buildXlsx()], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+}
+window.onExportDone = ok => ok ? toast(T('Exported {n} entries', {n: items.length})) : toast(T('Export failed'), true);
+window.onFileError = () => toast(T('Could not open that file'), true);
+function importSheet(){
+  if(window.Android && window.Android.pickImport){ window.Android.pickImport(); return; }
+  const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.xlsx';
+  inp.onchange = () => { const f = inp.files[0]; if(!f) return; f.arrayBuffer().then(b => showImport(new Uint8Array(b), f.name)); };
+  inp.click();
+}
+window.onImportFile = function(b64){
+  if(!b64) return;
+  const bin = atob(b64), bytes = new Uint8Array(bin.length);
+  for(let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  showImport(bytes, '');
+};
+// Reads entries, leave and notes from a spreadsheet; throws if it holds none of them
+function parseXlsx(bytes){
+    let res;
+    const sheets = readSheets(bytes);
+    res = {entries: [], skipped: 0, leaves: null, lvSkipped: 0, notes: null};
+    sheets.forEach(sh => {
+      const nh = noteHeader(sh.rows);
+      if(nh >= 0){ if(!res.notes) res.notes = rowsToNotes(sh.rows, nh); return; }
+      const lh = leaveHeader(sh.rows);
+      if(lh >= 0){ if(!res.leaves){ const l = rowsToLeaves(sh.rows, lh); res.leaves = l.leaves; res.lvSkipped = l.skipped; } return; }
+      if(res.entries.length) return;
+      try{ const m = rowsToEntries(sh.rows); res.entries = m.entries; res.skipped = m.skipped; }catch(e){}
+    });
+    if(!res.entries.length && !(res.leaves && res.leaves.length) && !(res.notes && res.notes.length)) throw new Error(T('No entries or leave found in that file'));
+    return res;
+}
+function showImport(bytes, name){
+  let res;
+  try{ res = parseXlsx(bytes); }
+  catch(e){ toast(T('Can’t import: {e}', {e: e && e.message || e}), true); return; }
+  pendingImport = res;
+  const n = k => res.entries.filter(x => x.kind === k).length;
+  const span = list => fullDate(list.reduce((a, x) => x.date < a ? x.date : a, '9999')) + ' – ' + fullDate(list.reduce((a, x) => x.date > a ? x.date : a, '0000'));
+  const nts = res.notes || [], lv = res.leaves || [], lvTaken = lv.filter(x => x.days < 0).reduce((a, x) => a - x.days, 0), skipped = res.skipped + res.lvSkipped;
+  $('impName').textContent = (name ? name + ' · ' : '') + (res.entries.length ? T('{n} entries, {span}', {n: res.entries.length, span: span(res.entries)}) : lv.length ? T('leave only') : T('notes only')) + (nts.length ? ' · ' + tn(nts.length, '1 note', '{n} notes') : '');
+  $('impTiles').classList.toggle('hidden', !res.entries.length);
+  $('impExp').textContent = n('expense'); $('impInc').textContent = n('income'); $('impRem').textContent = n('reminder');
+  $('impLeave').classList.toggle('hidden', !lv.length);
+  $('impLeave').textContent = lv.length ? T('Leave: {rows} rows · {types} types · {days} days taken ({span})', {rows: lv.length, types: new Set(lv.map(x => x.type)).size, days: lvFmt(lvTaken), span: span(lv)}) : '';
+  const have = [res.entries.length && items.length ? tn(items.length, '1 entry', '{n} entries') : '', lv.length && leaves.length ? tn(leaves.length, '1 leave row', '{n} leave rows') : '', nts.length && notes.length ? tn(notes.length, '1 note', '{n} notes') : ''].filter(Boolean);
+  $('impInfo').textContent = (skipped ? tn(skipped, '1 row without a valid date or description was skipped.', '{n} rows without a valid date or description were skipped.') + ' ' : '') +
+    (have.length ? T('You have {what} in the app now.', {what: have.join(' ' + T('and') + ' ')}) : '');
+  $('impReplace').textContent = have.length ? T('Replace {what}', {what: have.join(' ' + T('and') + ' ')}) : T('Import');
+  $('impAdd').textContent = T('Add to what’s in the app');
+  $('impAdd').classList.toggle('hidden', !have.length);
+  $('setBg').classList.remove('open');
+  $('impBg').classList.add('open');
+}
+function applyImport(replace){
+  if(!pendingImport) return;
+  const res = pendingImport, lv = res.leaves || [], nts = res.notes || [];
+  store.set('undoItems', {items, nextId, leaves, nextLv, notes, nextNote, at: Date.now(), replaced: replace});
+  if(nts.length){
+    if(replace) notes = [];
+    nts.forEach(x => notes.push(Object.assign({id: nextNote++}, x)));
+    persistNotes(true);
+  }
+  if(res.entries.length){
+    if(replace) items = [];
+    res.entries.forEach(x => items.push(Object.assign({id: nextId++}, x)));
+  }
+  if(lv.length){
+    if(replace) leaves = [];
+    lv.forEach(x => leaves.push(Object.assign({id: nextLv++}, x)));
+    persistLeaves();
+  }
+  pendingImport = null;
+  store.set('seedV2', true); store.set('seedV3', true); store.set('seedLv1', true);
+  persist(); closeImport(); render();
+  const parts = [res.entries.length ? tn(res.entries.length, '1 entry', '{n} entries') : '', lv.length ? tn(lv.length, '1 leave row', '{n} leave rows') : '', nts.length ? tn(nts.length, '1 note', '{n} notes') : ''].filter(Boolean);
+  toast(T(replace ? 'Replaced with {what}' : 'Added {what}', {what: parts.join(' ' + T('and') + ' ')}));
+}
+function closeImport(){ $('impBg').classList.remove('open'); pendingImport = null; }
+function undoImport(){
+  const u = store.get('undoItems', null); if(!u) return;
+  if(!confirm(T('Go back to what you had before the last import ({what})?', {what: tn(u.items.length, '1 entry', '{n} entries') + (u.leaves ? ', ' + tn(u.leaves.length, '1 leave row', '{n} leave rows') : '')}))) return;
+  items = u.items; nextId = Math.max(nextId, u.nextId);
+  if(u.leaves){ leaves = u.leaves; nextLv = Math.max(nextLv, u.nextLv || 1); persistLeaves(); }
+  if(u.notes){ notes = u.notes; nextNote = Math.max(nextNote, u.nextNote || 1); persistNotes(true); }
+  localStorage.removeItem('undoItems'); persist(); updateUndo(); $('setBg').classList.remove('open'); render(); toast(T('Import undone'));
+}
+function updateUndo(){
+  const u = store.get('undoItems', null);
+  $('undoImport').classList.toggle('hidden', !u);
+  if(u) $('undoImport').textContent = T('Undo last import ({date})', {date: new Date(u.at).toLocaleDateString(LOC)});
+}
+
+// ---------- shared item rendering ----------
+const PIN_S = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>';
+// a place in the phone's maps app (Google Maps, …), or Google Maps on the web
+function openMap(place){
+  if(!place) return;
+  if(window.Android && window.Android.openMap) window.Android.openMap(place);
+  else window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(place), '_blank');
+}
+function itemHtml(x, showDate){
+  const late = !x.paid && !isInc(x) && x.date < today();
+  const bits = [];
+  if(x.time && !showDate) bits.push(`<span class="time">${esc(x.time)}</span>`);
+  if(showDate) bits.push(late ? `<span class="late">${esc(T('Overdue · {date}', {date: shortDate(x.date) + (x.time ? ' ' + x.time : '')}))}</span>` : esc(showDate === 'year' ? fullDate(x.date) : shortDate(x.date)) + (x.time ? ' ' + esc(x.time) : ''));
+  if(x.account && x.description) bits.push(esc(x.account));
+  // quiet rows: the colour of the amount says what it is, the empty circle says it is still open
+  const tags = '';
+  const meta = ((tags || bits.length) ? `<div class="meta">${tags}${bits.join(' · ')}</div>` : '')
+    + (x.place ? `<button type="button" class="place" data-map="${esc(x.place)}">${PIN_S}<span>${esc(x.place)}</span></button>` : '');   // its own line, tap for the maps
+  const amt = isMoney(x) && typeof x.sum === 'number' ? `<div class="amt num ${x.sum < 0 ? 'e' : 'i'}">${signed(x.sum)}</div>` : '';
+  const cls = ['item', x.paid ? 'done' : 'pending', x.kind === 'reminder' ? 'reminder' : ''].join(' ');
+  return `<div class="${cls}" data-id="${x.id}">
+    <button type="button" class="check${x.paid ? ' on' : ''}" data-toggle="${x.id}" aria-label="Mark paid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg></button>
+    <div class="body"><div class="desc">${esc(label(x))}${x.inst ? `<span class="inst">${x.inst}${x.of ? '/' + x.of : ''}</span>` : ''}</div>${meta}</div>${amt}<span class="row-chev" aria-hidden="true">›</span>
+  </div>`;
+}
+function listByDay(list, limit, withYear){
+  let h = '', last = '', shown = 0;
+  const byDate = {};
+  list.forEach(x => (byDate[x.date] = byDate[x.date] || []).push(x));
+  for(const x of list){
+    if(limit && shown >= limit) break;
+    if(x.date !== last){
+      const dayItems = byDate[x.date], t = totals(dayItems);
+      const net = t.income - t.exp - t.due;
+      h += `<div class="group-h" data-date="${x.date}"><span>${esc(withYear ? fullDate(x.date) : shortDate(x.date))}</span>${dayItems.some(isMoney) ? `<b class="num ${tone(net)}">${money(net)}</b>` : ''}</div>`;
+      last = x.date;
+    }
+    h += itemHtml(x, false); shown++;
+  }
+  return h;
+}
+const byDateAsc = (a, b) => a.date.localeCompare(b.date) || (a.time || '').localeCompare(b.time || '') || a.id - b.id;
+const byDateDesc = (a, b) => b.date.localeCompare(a.date) || (a.time || '').localeCompare(b.time || '') || a.id - b.id;
+
+// ---------- Leave ----------
+// Kept apart from money entries. Each row: {id, date, type, note, days, period}; days < 0 = taken, > 0 = granted.
+let leaves = store.get('leaves', []), nextLv = store.get('nextLv', 1);
+const persistLeaves = () => { store.set('leaves', leaves); store.set('nextLv', nextLv); };
+
+// ---------- Notes ----------
+// Kept apart from dated entries: {id, text, done, at}. 'at' is only the day it was written; notes have no deadline.
+let notes = store.get('notes', []), nextNote = store.get('nextNote', 1);
+function persistNotes(quiet){
+  if(!store.set('notes', notes) || !store.set('nextNote', nextNote)) toast(T('Could not save on this phone'), true);
+  if(!quiet){ clearTimeout(saveTimer); saveTimer = setTimeout(() => writeFile(false), 300); }
+}
+function noteHtml(n){
+  const meta = `<div class="meta">${esc(T('Written {d}', {d: n.at ? fullDate(n.at) : ''}))}</div>`;
+  return `<div class="item note ${n.done ? 'done' : 'pending'}" data-nid="${n.id}">
+    <button type="button" class="check${n.done ? ' on' : ''}" data-ntoggle="${n.id}" aria-label="Done"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg></button>
+    <div class="body"><div class="desc">${esc(n.text)}</div>${meta}</div><span class="row-chev" aria-hidden="true">›</span>
+  </div>`;
+}
+let notesDoneOpen = false;
+function renderNotes(){
+  const q = fq('notes'), fc = filt.notes.c, mine = notes.filter(n => textMatch(n.text, q));
+  if(fc !== 'open'){ const l = mine.filter(n => fc === 'all' || n.done).sort((a, b) => a.done - b.done || b.id - a.id);
+    $('notesList').innerHTML = l.length ? l.map(noteHtml).join('') : `<div class="empty">${T('Nothing matches.')}</div>`; return; }
+  const open = mine.filter(n => !n.done).sort((a, b) => b.id - a.id), done = mine.filter(n => n.done).sort((a, b) => b.id - a.id);
+  let h = open.length ? open.map(noteHtml).join('') : `<div class="empty">${T(notes.length ? 'All notes done.' : 'No notes yet. Tap + to write one.')}</div>`;
+  if(done.length){
+    h += `<button type="button" class="group-h fold" id="notesDoneBtn"><span>${esc(T('notes|Done'))} · ${done.length}</span><span class="chev">${notesDoneOpen ? '⌄' : '›'}</span></button>`;
+    if(notesDoneOpen) h += done.map(noteHtml).join('');
+  }
+  $('notesList').innerHTML = h;
+  if($('notesDoneBtn')) $('notesDoneBtn').onclick = () => { notesDoneOpen = !notesDoneOpen; renderNotes(); };
+}
+function toggleNote(id){
+  const n = notes.find(i => i.id === id); if(!n) return;
+  const before = snap();
+  n.done = !n.done; persistNotes(); render();
+  undoable(T(n.done ? 'Marked as done' : 'Marked as not done'), before);
+}
+function orthodoxEaster(y){
+  const a = y % 4, b = y % 7, c = y % 19, d = (19 * c + 15) % 30, e = (2 * a + 4 * b - d + 34) % 7;
+  const m = Math.floor((d + e + 114) / 31), day = ((d + e + 114) % 31) + 1;
+  return new Date(y, m - 1, day + 13);                       // Julian -> Gregorian (1900–2099)
+}
+const holCache = {};
+function holidays(y){
+  if(holCache[y]) return holCache[y];
+  const E = orthodoxEaster(y), off = n => iso(new Date(E.getFullYear(), E.getMonth(), E.getDate() + n));
+  const h = {};
+  [['01-01',"New Year's Day"],['01-06','Epiphany'],['03-25','Independence Day'],['05-01','Labour Day'],['08-15','Assumption Day'],['10-28','Ochi Day'],['12-25','Christmas Day'],['12-26','Second day of Christmas']]
+    .forEach(([md, n]) => h[y + '-' + md] = n);
+  h[off(-48)] = 'Clean Monday'; h[off(-2)] = 'Good Friday'; h[off(1)] = 'Easter Monday'; h[off(50)] = 'Whit Monday';
+  return holCache[y] = h;
+}
+const isHoliday = s => holidays(+s.slice(0, 4))[s];
+const isWorkday = s => { const g = parseIso(s).getDay(); return g !== 0 && g !== 6 && !isHoliday(s); };
+function workdays(from, to){
+  const out = []; if(!from || !to || to < from) return out;
+  for(let d = parseIso(from); iso(d) <= to; d.setDate(d.getDate() + 1)) if(isWorkday(iso(d))) out.push(iso(d));
+  return out;
+}
+const nextWorkday = s => { const d = parseIso(s); do d.setDate(d.getDate() + 1); while(!isWorkday(iso(d))); return iso(d); };
+const lvAbbr = t => { const w = String(t || '').split(' ')[0]; return w.length > 6 ? w.slice(0, 5) + '.' : w; };
+const lvFmt = n => (Math.round(Math.abs(n) * 10) / 10).toLocaleString('el-GR');
+// Annual allowance: added automatically on 1 January of each new year. Changing it only affects years
+// not yet added; the rows of earlier years stay as they are (each can still be corrected on its own).
+let lvAllow = store.get('lvAllow', null), lvAutoYear = store.get('lvAutoYear', null);
+const isRegular = t => !!lvAllow && Object.prototype.hasOwnProperty.call(lvAllow, t);
+// leave type names are written with lower-case words after the first (e.g. from older imports)
+const LV_RENAME = {'Αναρρωτική με Υπεύθυνη Δήλωση': 'Αναρρωτική με υπεύθυνη δήλωση', 'Αναρρωτική με Βεβαίωση Ιατρού': 'Αναρρωτική με βεβαίωση ιατρού'};
+const lvName = t => LV_RENAME[t] || t;
+function lvNormalize(){
+  let changed = false;
+  leaves.forEach(x => { const n = lvName(x.type); if(n !== x.type){ x.type = n; changed = true; } });
+  if(changed) persistLeaves();
+  if(lvAllow){ const fixed = {}; Object.entries(lvAllow).forEach(([t, n]) => fixed[lvName(t)] = n);
+    if(JSON.stringify(fixed) !== JSON.stringify(lvAllow)){ lvAllow = fixed; store.set('lvAllow', lvAllow); } }
+}
+function lvAutoGrant(){
+  lvNormalize();
+  const jan1 = leaves.filter(x => x.days > 0 && x.date.slice(5) === '01-01');
+  const lastYear = jan1.reduce((m, x) => Math.max(m, x.period), 0);
+  if(!lvAllow){
+    lvAllow = {}; jan1.filter(x => x.period === lastYear).forEach(x => lvAllow[x.type] = (lvAllow[x.type] || 0) + x.days);
+    store.set('lvAllow', lvAllow);
+  }
+  if(lvAutoYear === null) lvAutoYear = lastYear || n0.getFullYear() - 1;
+  let added = 0;
+  for(let y = lvAutoYear + 1; y <= n0.getFullYear(); y++){
+    Object.entries(lvAllow).forEach(([type, n]) => {
+      if(n > 0 && !leaves.some(x => x.type === type && x.days > 0 && x.period === y && x.date === y + '-01-01')){
+        leaves.push({id: nextLv++, date: y + '-01-01', type, note: '', days: n, period: y, auto: true}); added++;
+      }
+    });
+  }
+  lvAutoYear = n0.getFullYear(); store.set('lvAutoYear', lvAutoYear);
+  if(added){ persistLeaves(); setTimeout(() => toast(T('Added {y} leave allowance', {y: n0.getFullYear()})), 400); }
+}
+function openAllow(){
+  const next = n0.getFullYear() + 1;
+  $('alHint').textContent = T('Added automatically every 1 January. Changes apply from {y}; earlier years stay as they are.', {y: next});
+  $('alRows').innerHTML = Object.entries(lvAllow || {}).map(([t, n]) =>
+    `<div class="al-row"><span>${esc(t)}</span><input type="text" inputmode="decimal" data-al="${esc(t)}" value="${lvFmt(n)}"></div>`).join('');
+  $('alNewType').value = ''; $('alNewDays').value = '';
+  $('alBg').classList.add('open');
+}
+function saveAllow(e){
+  e.preventDefault();
+  const next = {};
+  document.querySelectorAll('#alRows [data-al]').forEach(i => { const n = parseSum(i.value); next[i.dataset.al] = n && !isNaN(n) ? n : 0; });
+  const nt = $('alNewType').value.trim(), nn = parseSum($('alNewDays').value);
+  if(nt){ if(!nn || isNaN(nn)){ toast(T('Enter the days for {t}', {t: nt}), true); return; } next[nt] = nn; }
+  lvAllow = next; store.set('lvAllow', lvAllow);
+  $('alBg').classList.remove('open'); render(); toast(T('Allowance saved · applies from {y}', {y: n0.getFullYear() + 1}));
+}
+function lvBalances(){
+  const yr = n0.getFullYear(), out = {};
+  leaves.forEach(x => {
+    const b = out[x.type] = out[x.type] || {type: x.type, left: 0, granted: 0, taken: 0, carried: 0, extra: !isRegular(x.type)};
+    if(b.extra && x.period !== yr) return;      // extraordinary days expire at the end of their year
+    b.left += x.days;
+    if(x.period < yr) b.carried += x.days;
+    else if(x.period === yr){ if(x.days > 0) b.granted += x.days; else b.taken -= x.days; }
+  });
+  const order = ['Κανονική'];
+  return Object.values(out).sort((a, b) => (a.extra - b.extra) || (order.indexOf(b.type) - order.indexOf(a.type)) || a.type.localeCompare(b.type, 'el'));
+}
+// consecutive working days of the same type and note become one range
+function lvRanges(list){
+  const taken = list.filter(x => x.days < 0).sort((a, b) => a.date.localeCompare(b.date));
+  const out = [];
+  taken.forEach(x => {
+    const last = out[out.length - 1];
+    if(last && last.type === x.type && last.note === x.note && nextWorkday(last.to) === x.date)
+      { last.to = x.date; last.days += x.days; last.ids.push(x.id); }
+    else out.push({type: x.type, note: x.note, from: x.date, to: x.date, days: x.days, period: x.period, ids: [x.id]});
+  });
+  return out;
+}
+const rangeText = r => r.from === r.to ? fullDate(r.from) :
+  (r.from.slice(0, 7) === r.to.slice(0, 7) ? parseIso(r.from).getDate() + '–' + fullDate(r.to) : fullDate(r.from).replace(/ \d{4}$/, '') + ' – ' + fullDate(r.to));
+function renderLeave(){
+  const yr = n0.getFullYear();
+  const all = lvBalances().filter(b => !b.extra || b.granted || b.taken);
+  $('lvCards').innerHTML = all.map(b => `<div class="lv-card${b.left <= 0 ? ' zero' : ''}"><small>${esc(b.type)}</small>` +
+    `<b class="num">${lvFmt(b.left)} <span>${T(Math.abs(b.left) === 1 ? 'day left' : 'days left')}</span></b>` +
+    `<em>${T('{y}: {g} granted · {t} taken', {y: yr, g: lvFmt(b.granted), t: lvFmt(b.taken)})}${b.carried ? T(' · {n} from before', {n: (b.carried > 0 ? '+' : '−') + lvFmt(b.carried)}) : ''}</em>` +
+    (b.extra ? `<em class="lv-exp">${T('Extraordinary · ends 31 Dec')}</em>` : '') + `</div>`).join('') ||
+    `<div class="empty" style="grid-column:1/-1">${T('No leave yet. Tap + to add days or leave.')}</div>`;
+  const types = [...new Set(leaves.map(x => x.type))].sort((a, b) => a.localeCompare(b, 'el'));
+  const lc = document.querySelector('.fbar[data-view="leave"] .chips');
+  if(filt.leave.c !== 'all' && !types.includes(filt.leave.c)) filt.leave.c = 'all';
+  lc.innerHTML = types.length > 1 ? ['all'].concat(types).map(t => `<button type="button" data-c="${esc(t)}"${filt.leave.c === t ? ' class="on"' : ''}>${esc(t === 'all' ? T('All') : t)}</button>`).join('') : '';
+  const lq = fq('leave'), lvOk = (type, text) => (filt.leave.c === 'all' || type === filt.leave.c) && textMatch(text, lq);
+  const ranges = lvRanges(leaves).reverse().filter(r => lvOk(r.type, [r.type, r.note, rangeText(r)].join(' ')));
+  const takenYr = ranges.filter(r => r.period === yr).reduce((a, r) => a - r.days, 0);
+  $('lvTakenN').textContent = ranges.length ? T(takenYr === 1 ? '1 day in {y}' : '{n} days in {y}', {n: lvFmt(takenYr), y: yr}) : '';
+  $('lvAllowList').innerHTML = Object.entries(lvAllow || {}).map(([ty, n]) => `<div class="al-line"><span>${esc(ty)}</span><b class="num">${T(n === 1 ? '1 day' : '{n} days', {n: lvFmt(n)})}</b></div>`).join('') || `<div class="empty">${T('No allowance set.')}</div>`;
+  $('lvAllowHint').textContent = T('Added automatically on 1 January {y}.', {y: yr + 1});
+  let h = '', lastP = null;
+  ranges.forEach(r => {
+    if(r.period !== lastP){ h += `<div class="group-h"><span>${r.period}</span></div>`; lastP = r.period; }
+    h += `<div class="lv-row" data-lvr="${r.ids.join(',')}"><span class="lv-dot"${isRegular(r.type) ? '' : ' style="background:#b9b2d6"'}></span><div class="body"><div class="desc">${esc(r.type)}${r.note ? ` <span class="inst">${esc(r.note)}</span>` : ''}</div><div class="meta">${esc(rangeText(r))}</div></div><span class="n num">${T(Math.abs(r.days) === 1 ? '1 day' : '{n} days', {n: lvFmt(r.days)})}</span></div>`;
+  });
+  $('lvList').innerHTML = h || `<div class="empty">${T(leaves.some(x => x.days < 0) ? 'Nothing matches.' : 'No leave taken yet.')}</div>`;
+  const credits = leaves.filter(x => x.days > 0 && lvOk(x.type, [x.type, x.note, fullDate(x.date)].join(' '))).sort((a, b) => b.date.localeCompare(a.date));
+  $('lvCredits').innerHTML = credits.map(x => `<div class="lv-row" data-lvr="${x.id}"><span class="lv-dot" style="background:var(--inc)"></span><div class="body"><div class="desc">${esc(x.type)}${x.note ? ` <span class="inst">${esc(x.note)}</span>` : ''}</div><div class="meta">${esc(fullDate(x.date))} · ${x.auto ? T('added automatically') : T('period {y}', {y: x.period})}</div></div><span class="n plus num">+${lvFmt(x.days)}</span></div>`).join('') || `<div class="empty">${T('No days granted yet.')}</div>`;
+}
+// editor
+let lvMode = 'take', lvEditing = null;
+function setLvMode(m){
+  lvMode = m;
+  document.querySelectorAll('#lvMode button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  document.querySelectorAll('.lv-take').forEach(e => e.classList.toggle('hidden', m !== 'take'));
+  document.querySelectorAll('.lv-grant').forEach(e => e.classList.toggle('hidden', m !== 'grant'));
+  lvCalc();
+}
+function lvCalc(){
+  const type = $('lvType').value.trim(), bal = lvBalances().find(b => b.type === type);
+  let left = bal ? bal.left : 0;
+  if(lvEditing) lvEditing.forEach(x => left -= x.days);           // don't count the entry being edited
+  if(lvMode === 'take'){
+    const days = workdays($('lvFrom').value, $('lvTo').value || $('lvFrom').value);
+    const n = $('lvHalf').dataset.on && days.length === 1 ? 0.5 : days.length;
+    const skipped = (() => { const out = []; if(!$('lvFrom').value) return out; const to = $('lvTo').value || $('lvFrom').value;
+      for(let d = parseIso($('lvFrom').value); iso(d) <= to; d.setDate(d.getDate() + 1)){ const k = iso(d); if(isHoliday(k) && parseIso(k).getDay() % 6) out.push(T(isHoliday(k))); } return out; })();
+    $('lvCalc').innerHTML = !$('lvFrom').value ? T('Pick the first and last day.') :
+      esc(T(n === 1 ? '1 working day' : '{n} working days', {n: lvFmt(n)})) + (type ? ' · ' + esc(T('{t}: {a} → {b} left', {t: type, a: lvFmt(left), b: lvFmt(left - n)})) : '') +
+      `<small>${esc(skipped.length ? T('Weekends and {h} not counted', {h: skipped.join(', ')}) : T('Weekends not counted'))}</small>`;
+  } else {
+    const n = parseSum($('lvDays').value) || 0;
+    $('lvCalc').innerHTML = type && n ? esc(T('{t}: {a} → {b} left', {t: type, a: lvFmt(left), b: lvFmt(left + n)})) : T('Days you are entitled to, e.g. 25 Κανονική on 1 January.');
+  }
+}
+function openLeave(ids){
+  lvEditing = ids ? leaves.filter(x => ids.includes(x.id)) : null;
+  $('lvTypes').innerHTML = [...new Set(leaves.map(x => x.type))].map(t => `<option value="${esc(t)}">`).join('');
+  setCheck('lvHalf', false);
+  if(lvEditing && lvEditing.length){
+    const f = lvEditing[0], grant = f.days > 0;
+    $('lvTitle').textContent = T('Edit leave'); $('lvType').value = f.type; $('lvNote').value = f.note || '';
+    if(grant){ $('lvDate').value = f.date; $('lvDays').value = lvFmt(f.days); }
+    else { const ds = lvEditing.map(x => x.date).sort(); $('lvFrom').value = ds[0]; $('lvTo').value = ds[ds.length - 1]; setCheck('lvHalf', lvEditing.length === 1 && f.days === -0.5); }
+    setLvMode(grant ? 'grant' : 'take');
+  } else {
+    $('lvTitle').textContent = T('title|Leave'); $('lvType').value = ''; $('lvNote').value = '';
+    $('lvFrom').value = tab === 'cal' ? selDate : today(); $('lvTo').value = $('lvFrom').value;
+    $('lvDate').value = today().slice(0, 4) + '-01-01'; $('lvDays').value = '';
+    setLvMode('take');
+  }
+  $('lvDel').classList.toggle('hidden', !lvEditing);
+  $('lvBg').classList.add('open');
+}
+function closeLeave(){ $('lvBg').classList.remove('open'); lvEditing = null; }
+function saveLeave(e){
+  const before = snap();
+  e.preventDefault();
+  const type = lvName($('lvType').value.trim()), note = $('lvNote').value.trim();
+  if(!type){ toast(T('Pick the type of leave'), true); return; }
+  let rows;
+  if(lvMode === 'take'){
+    const from = $('lvFrom').value, to = $('lvTo').value || from, days = workdays(from, to);
+    if(!days.length){ toast(T('No working days in that period'), true); return; }
+    const half = $('lvHalf').dataset.on && days.length === 1;
+    rows = days.map(d => ({date: d, type, note, days: half ? -0.5 : -1, period: +d.slice(0, 4)}));
+  } else {
+    const n = parseSum($('lvDays').value);
+    if(!n || isNaN(n) || !$('lvDate').value){ toast(T('Enter the date and the number of days'), true); return; }
+    rows = [{date: $('lvDate').value, type, note, days: Math.abs(n), period: +$('lvDate').value.slice(0, 4)}];
+  }
+  if(lvEditing){ const ids = lvEditing.map(x => x.id); leaves = leaves.filter(x => !ids.includes(x.id)); }
+  rows.forEach(r => leaves.push(Object.assign({id: nextLv++}, r)));
+  persistLeaves(); closeLeave(); render(); undoable(T('Saved'), before);
+}
+function deleteLeave(){
+  if(!lvEditing) return;
+  const before = snap();
+  const ids = lvEditing.map(x => x.id); leaves = leaves.filter(x => !ids.includes(x.id));
+  persistLeaves(); closeLeave(); render(); undoable(T('Deleted'), before);
+}
+
+// ---------- Calendar ----------
+const n0 = new Date();
+let calY = n0.getFullYear(), calM = n0.getMonth(), selDate = today();
+function calItems(){ const mk = monthKey(calY, calM); return items.filter(x => x.date.slice(0,7) === mk); }
+// the month grid (calY, calM), shared by the home page and the calendar page
+function gridHtml(){
+  const first = new Date(calY, calM, 1);
+  const start = new Date(calY, calM, 1 - ((first.getDay() + 6) % 7));
+  const byDate = {};
+  items.forEach(x => (byDate[x.date] = byDate[x.date] || []).push(x));
+  const lvByDate = {}; leaves.filter(x => x.days < 0).forEach(x => (lvByDate[x.date] = lvByDate[x.date] || []).push(x));
+  const td = today();
+  const shortN = n => n >= 1000 ? Math.round(n).toLocaleString('el-GR') : fmt(n);
+  let h = DOW.map(d => `<div class="dow">${d}</div>`).join('');
+  for(let i = 0; i < 42; i++){
+    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+    const k = iso(d), list = byDate[k] || [], t = totals(list), spent = t.exp + t.due;
+    const lv = lvByDate[k];
+    const cls = ['day', d.getMonth() !== calM ? 'other' : '', k === td ? 'today' : '', k === selDate ? 'sel' : '', lv ? 'leave' : '', isHoliday(k) ? 'hol' : ''].join(' ');
+    // as on iPhone: the day number, and under it a small dot for each kind of entry (expense, income, reminder, leave)
+    const dots = (spent ? '<i class="e"></i>' : '') + (t.income ? '<i class="i"></i>' : '') + (!spent && !t.income && list.length ? '<i class="p"></i>' : '') + (lv ? '<i class="l"></i>' : '');
+    h += `<button class="${cls}" data-date="${k}"${lv ? ` title="${esc(lv[0].type)}"` : ''}><span class="d">${d.getDate()}</span><span class="dots">${dots}</span></button>`;
+    if(i === 34 && new Date(start.getFullYear(), start.getMonth(), start.getDate() + 35).getMonth() !== calM) break;
+  }
+  return h;
+}
+function renderCal(){
+  $('calTitle').textContent = MONTHS[calM] + ' ' + calY;
+  const h = gridHtml();
+  $('grid').innerHTML = h;
+  const mt = totals(calItems());
+  $('mIncome').textContent = money(mt.income);
+  $('mExp').textContent = money(mt.exp);
+  $('mDue').textContent = mt.due ? T('Pending {amt}', {amt: money(mt.due)}) : T('All paid');
+  $('mBal').textContent = money(mt.bal);
+  $('mBal').className = 'num ' + (mt.bal < 0 ? 'exp' : '');
+  // the bar: paid (dark red) and still due (light red) out of the month's income (green is what is left)
+  const whole = Math.max(mt.income, mt.exp + mt.due);
+  $('mBarBox').classList.toggle('hidden', !whole);
+  if(whole){
+    $('mBarPaid').style.width = (mt.exp / whole * 100) + '%';
+    $('mBarDue').style.width = (mt.due / whole * 100) + '%';
+    const left = mt.bal - mt.due;
+    $('mLeft').textContent = T('Left {amt}', {amt: money(left)});
+    $('mLeft').className = left < 0 ? 'exp' : 'inc';
+  }
+  const dayItems = items.filter(x => x.date === selDate).sort(byDateAsc), t = totals(dayItems);
+  const sd = parseIso(selDate);
+  $('dayTitle').textContent = sd.toLocaleDateString(LOC, Object.assign({weekday:'long', day:'numeric', month:'long'}, sd.getFullYear() !== n0.getFullYear() ? {year:'numeric'} : {}));
+  const dn = t.income - t.exp - t.due;
+  $('dayTotal').textContent = dayItems.some(isMoney) ? money(dn) : '';
+  $('dayTotal').className = 'num ' + tone(dn);
+  const dayLv = leaves.filter(x => x.days < 0 && x.date === selDate), hol = isHoliday(selDate);
+  const lvHtml = (hol ? `<div class="lv-row" style="cursor:default"><span class="lv-dot" style="background:var(--exp)"></span><div class="body"><div class="desc">${esc(T(hol))}</div><div class="meta">${T('Public holiday')}</div></div></div>` : '') +
+    dayLv.map(x => { const r = lvRanges(leaves).find(g => g.ids.includes(x.id));
+      return `<div class="lv-row" data-lvr="${r.ids.join(',')}"><span class="lv-dot"></span><div class="body"><div class="desc">${esc(x.type)}${x.note ? ` <span class="inst">${esc(x.note)}</span>` : ''}</div><div class="meta">${esc(T('Leave · {range}', {range: rangeText(r)}))}</div></div><span class="n num">${T(Math.abs(x.days) === 1 ? '1 day' : '{n} days', {n: lvFmt(x.days)})}</span></div>`; }).join('');
+  $('dayList').innerHTML = (dayItems.length || lvHtml) ? lvHtml + dayItems.map(x => itemHtml(x, false)).join('') : `<div class="empty">${T('Nothing on this day. Tap + to add.')}</div>`;
+  // what is coming: the open items of the 7 days after today, by day
+  const n1 = new Date(), nx = iso(new Date(n1.getFullYear(), n1.getMonth(), n1.getDate() + 7));
+  const next = items.filter(x => !x.paid && x.date > td && x.date <= nx).sort(byDateAsc);
+  const nextBy = {}; next.forEach(x => (nextBy[x.date] = nextBy[x.date] || []).push(x));
+  $('nextTotal').textContent = totals(next).due ? money(totals(next).due) : '';
+  $('nextList').innerHTML = next.length ? Object.keys(nextBy).map(k => {
+    const dd = parseIso(k), lab = dd.toLocaleDateString(LOC, {weekday: 'long', day: 'numeric', month: 'numeric'}), tt = totals(nextBy[k]);
+    return `<div class="next-h"><span>${esc(lab.charAt(0).toLocaleUpperCase(LOC) + lab.slice(1))}</span>${tt.due ? `<b class="num neg">${money(tt.due)}</b>` : ''}</div>` + nextBy[k].map(x => itemHtml(x, false)).join('');
+  }).join('') : `<div class="empty">${T('Nothing in the next 7 days.')}</div>`;
+}
+
+// ---------- To-do ----------
+function renderTodo(){
+  const td = today(), d7 = iso(new Date(Date.now() + 7*864e5)), mk = td.slice(0,7);
+  const pend = items.filter(x => !x.paid && !isInc(x)).sort(byDateAsc);
+  const q = fq('todo'), fc = filt.todo.c, pick = (list, k) => fc !== 'all' && fc !== k ? [] : list.filter(x => entryMatch(x, q));
+  const groups = [
+    [T('Overdue'), pick(pend.filter(x => x.date < td), 'late'), 'late'],
+    [T('Today & next 7 days'), pick(pend.filter(x => x.date >= td && x.date <= d7), 'week'), ''],
+    [T('Later'), pick(pend.filter(x => x.date > d7), 'later'), 'later']
+  ];
+  const lateAll = pend.filter(x => x.date < td), tm = totals(pend.filter(x => x.date.slice(0,7) === mk)), tl = totals(lateAll);
+  $('dueMonth').textContent = money(tm.due); $('dueMonthN').textContent = tn(tm.dueN, '1 payment', '{n} payments');
+  $('dueLate').textContent = money(tl.due); $('dueLateN').textContent = tn(lateAll.length, '1 item', '{n} items');
+  let h = '';
+  groups.forEach(([name, list, cls]) => {
+    if(!list.length) return;
+    const t = totals(list);
+    h += `<div class="group-h ${cls}"><span>${name} · ${list.length}</span>${t.due ? `<b class="num neg">${money(t.due)}</b>` : ''}</div>`;
+    const shown = cls === 'later' ? list.slice(0, 40) : list;
+    h += shown.map(x => itemHtml(x, true)).join('');
+    if(shown.length < list.length) h += `<div class="empty">${T('+ {n} more — see Search', {n: list.length - shown.length})}</div>`;
+  });
+  $('todoList').innerHTML = h || `<div class="empty">${T(pend.length ? 'Nothing matches.' : 'Nothing pending 🎉')}</div>`;
+}
+
+const applyFilter = (list, f) => f === 'expense' ? list.filter(x => x.kind === 'expense') :
+  f === 'income' ? list.filter(isInc) : f === 'pending' ? list.filter(x => !x.paid && isMoney(x)) : list;
+
+// ---------- narrowing every list: a text filter and a few choices per section ----------
+const filt = {todo: {q: '', c: 'all'}, exp: {q: '', c: 'all'}, notes: {q: '', c: 'open'}, leave: {q: '', c: 'all'}};
+const fq = v => fold(filt[v].q.trim());
+// does an entry match the words typed? (description, account, kind, date as shown, or the amount)
+function entryMatch(x, q){
+  if(!q) return true;
+  const hay = fold([x.description, x.account, x.place, KLABEL()[x.kind], fullDate(x.date), shortDate(x.date)].join(' '));
+  if(q.split(/\s+/).every(w => hay.includes(w))) return true;
+  const n = /^[\d.,]+$/.test(q) ? parseSum(q) : NaN;
+  return !isNaN(n) && typeof x.sum === 'number' && Math.abs(Math.abs(x.sum) - n) < 0.005;
+}
+const textMatch = (t, q) => !q || q.split(/\s+/).every(w => fold(t).includes(w));
+document.querySelectorAll('.fbar').forEach(b => {
+  const v = b.dataset.view, inp = b.querySelector('input'), clr = b.querySelector('.fclear');
+  inp.oninput = () => { filt[v].q = inp.value; clr.classList.toggle('hidden', !inp.value); render(); };
+  clr.onclick = () => { inp.value = ''; inp.oninput(); inp.focus(); };
+  b.querySelector('.chips').onclick = ev => { const c = ev.target.closest('button[data-c]'); if(!c) return;
+    filt[v].c = c.dataset.c; b.querySelectorAll('.chips button').forEach(x => x.classList.toggle('on', x === c)); render(); };
+});
+// the home page's search: entries of any date, notes and leave, as you type
+function renderGlobal(){
+  const q = fold($('gq').value.trim());
+  $('gqClear').classList.toggle('hidden', !q);
+  $('gRes').classList.toggle('hidden', !q); $('findBody').classList.toggle('hidden', !!q);
+  if(tab === 'find' && !q && !renderGlobal.focused){ renderGlobal.focused = true; setTimeout(() => $('gq').focus(), 50); }
+  if(!q) return;
+  const ents = items.filter(x => entryMatch(x, q)).sort(byDateDesc);
+  const nts = notes.filter(n => textMatch(n.text, q)).sort((a, b) => b.id - a.id);
+  const lvs = lvRanges(leaves).reverse().filter(r => textMatch([r.type, r.note, rangeText(r)].join(' '), q));
+  let h = '';
+  if(ents.length){ const t = totals(ents);
+    h += `<div class="card"><div class="section-h"><h3>${esc(T('Entries'))} · ${ents.length}</h3>${ents.some(isMoney) ? `<span class="num">${money(t.income - t.exp - t.due)}</span>` : ''}</div>${listByDay(ents.slice(0, 150), 0, true)}${ents.length > 150 ? `<div class="empty">${esc(T('+ {n} more — see Search', {n: ents.length - 150}))}</div>` : ''}</div>`; }
+  if(nts.length) h += `<div class="card"><div class="section-h"><h3>${esc(T('Notes'))} · ${nts.length}</h3></div>${nts.map(noteHtml).join('')}</div>`;
+  if(lvs.length) h += `<div class="card"><div class="section-h"><h3>${esc(T('Leave'))} · ${lvs.length}</h3></div>${lvs.map(r => `<div class="lv-row" data-lvr="${r.ids.join(',')}"><span class="lv-dot"></span><div class="body"><div class="desc">${esc(r.type)}${r.note ? ` <span class="inst">${esc(r.note)}</span>` : ''}</div><div class="meta">${esc(rangeText(r))}</div></div><span class="n num">${T(Math.abs(r.days) === 1 ? '1 day' : '{n} days', {n: lvFmt(r.days)})}</span></div>`).join('')}</div>`;
+  $('gRes').innerHTML = h || `<div class="card"><div class="empty">${esc(T('Nothing found.'))}</div></div>`;
+}
+$('gq').oninput = () => render();
+$('gqClear').onclick = () => { $('gq').value = ''; render(); $('gq').focus(); };
+
+// ---------- Expenses: one month at a time, paid and still to pay ----------
+let expY = new Date().getFullYear(), expM = new Date().getMonth();
+function renderExp(){
+  const mk = monthKey(expY, expM), list = items.filter(x => x.kind === 'expense' && x.date.slice(0, 7) === mk).sort(byDateAsc), t = totals(list);
+  $('expTitle').textContent = MONTHS[expM] + ' ' + expY;
+  $('expToday').classList.toggle('hidden', mk === today().slice(0, 7));
+  monthInto('ex', items.filter(x => x.date.slice(0, 7) === mk));   // income, expenses (with what is still to pay), left over
+  const f = filt.exp, q = fq('exp'), shown = list.filter(x => (f.c === 'all' || (f.c === 'paid') === !!x.paid) && entryMatch(x, q));
+  $('expList').innerHTML = shown.length ? listByDay(shown, 0, false) : `<div class="empty">${esc(T(list.length ? 'Nothing matches.' : 'No expenses this month.'))}</div>`;
+}
+
+// ---------- Search ----------
+let searchF = 'all', searchLimit = 150;
+function searchActive(){ return !!($('q').value.trim() || $('qAcc').value || $('qFrom').value || $('qTo').value || searchF !== 'all'); }
+function searchResults(){
+  const q = fold($('q').value.trim()), acc = $('qAcc').value, from = $('qFrom').value, to = $('qTo').value;
+  const qNum = /^[\d.,]+$/.test(q) ? parseSum(q) : NaN;
+  const list = items.filter(x => {
+    if(acc && (x.account || '') !== acc) return false;
+    if(from && x.date < from) return false;
+    if(to && x.date > to) return false;
+    if(!q) return true;
+    if(fold(x.description).includes(q) || fold(x.account).includes(q)) return true;
+    return !isNaN(qNum) && typeof x.sum === 'number' && Math.abs(Math.abs(x.sum) - qNum) < 0.005;
+  });
+  return applyFilter(list, searchF).sort(byDateDesc);
+}
+function renderSearch(){
+  renderAccounts();
+  const accs = [...new Set(items.map(x => x.account).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'el'));
+  const cur = $('qAcc').value;
+  $('qAcc').innerHTML = '<option value="">' + T('All accounts') + '</option>' + accs.map(a => `<option${a === cur ? ' selected' : ''}>${esc(a)}</option>`).join('');
+  const active = searchActive(), list = active ? searchResults() : [], t = totals(list);
+  $('sIncome').textContent = active ? money(t.income) : '–';
+  $('sExp').textContent = active ? money(t.exp + t.due) : '–';
+  $('sCount').textContent = active ? list.length : '–';
+  if(!active){ $('searchList').innerHTML = `<div class="empty">${T('Tap an account above, or type a word (e.g. Σκλαβενίτης) or an amount.')}</div>`; return; }
+  if(!list.length){ $('searchList').innerHTML = `<div class="empty">${T('No matches.')}</div>`; return; }
+  let h = listByDay(list, searchLimit, true);
+  if(list.length > searchLimit) h += `<button class="more" id="moreBtn">${T('Show more ({n} left)', {n: list.length - searchLimit})}</button>`;
+  $('searchList').innerHTML = h;
+}
+
+// ---------- account balances ----------
+// Balance of an account = all its amounts added up (income +, expenses −), from every date.
+// Only entries that name an account count. "After pending" also adds the not-yet-paid ones.
+function accountBalances(){
+  const acc = {};
+  items.forEach(x => {
+    if(!x.account || !isMoney(x) || typeof x.sum !== 'number' || isNaN(x.sum)) return;
+    const a = acc[x.account] = acc[x.account] || {name: x.account, bal: 0, after: 0, n: 0};
+    if(x.paid) a.bal += x.sum;
+    a.after += x.sum; a.n++;
+  });
+  return Object.values(acc).sort((a, b) => a.name.localeCompare(b.name, 'el'));
+}
+function renderAccounts(){
+  const rows = accountBalances(), sel = $('qAcc').value;
+  $('accCard').classList.toggle('hidden', !rows.length);
+  $('accList').innerHTML = rows.map(a => {
+    const b = Math.round(a.bal * 100) / 100, af = Math.round(a.after * 100) / 100;
+    return `<button type="button" class="acc-row${a.name === sel ? ' on' : ''}" data-acc="${esc(a.name)}"><span>${esc(a.name)}</span>` +
+      `<b class="num ${tone(b)}">${money(b)}${af !== b ? `<span class="after">${T('after pending {amt}', {amt: money(af)})}</span>` : ''}</b></button>`;
+  }).join('');
+}
+
+// ---------- PDF ----------
+function makePdf(title, period, list, fileName){
+  if(!list.length){ toast(T('Nothing to put in the PDF'), true); return; }
+  const tt = totals(list);
+  const rows = list.slice().sort(byDateAsc).map(x => {
+    const s = isMoney(x) && typeof x.sum === 'number' ? `<span class="${x.sum < 0 ? 'neg' : 'pos'}">${signed(x.sum)}</span>` : '';
+    const status = T(x.kind === 'reminder' ? (x.paid ? 'status|Done' : 'status|To-do') : x.paid ? (isInc(x) ? 'status|Received' : 'status|Paid') : (isInc(x) ? 'Expected' : 'status|Pending'));
+    return `<tr><td class="d">${esc(pdfDate(x.date))}${x.time ? ' ' + esc(x.time) : ''}</td><td>${esc(label(x))}</td><td>${x.inst ? x.inst + (x.of ? '/' + x.of : '') : ''}</td><td>${esc(x.description ? x.account || '' : '')}</td><td>${status}</td><td class="r">${s}</td></tr>`;
+  }).join('');
+  $('print').innerHTML = `<h1>${esc(title)}</h1><p class="sub">${esc(T('{period} · {n} entries', {period, n: list.length}))}</p>
+    <div class="sum"><div><small>${T('Income')}</small><b class="pos">${money(tt.income)}</b></div><div><small>${T('Expenses paid')}</small><b class="neg">${money(tt.exp)}</b></div><div><small>${T('pdf|Pending')}</small><b>${money(tt.due)}</b></div><div><small>${T('Balance (income − paid)')}</small><b class="${tone(tt.bal)}">${money(tt.bal)}</b></div></div>
+    <table><thead><tr><th>${T('pdf|Date')}</th><th>${T('pdf|Description')}</th><th>${T('Inst.')}</th><th>${T('pdf|Account')}</th><th>${T('Status')}</th><th class="r">${T('pdf|Amount')}</th></tr></thead>
+    <tbody>${rows}<tr class="total"><td colspan="5">${T('Total (income − all expenses)')}</td><td class="r ${tone(tt.income - tt.exp - tt.due)}">${money(tt.income - tt.exp - tt.due)}</td></tr></tbody></table>
+    <p class="foot">${esc(T('Calendarium · created {d}', {d: new Date().toLocaleString(LOC)}))}</p>`;
+  if(window.Android && window.Android.printPdf) window.Android.printPdf(fileName);
+  else window.print();
+}
+
+// ---------- editor ----------
+let editing = null, editingNote = null, eKind = 'expense', isDup = false;
+const setCheck = (id, on) => { $(id).classList.toggle('on', on); $(id).dataset.on = on ? '1' : ''; };
+// eKind 'auto' (new entries): saved as an expense when it has an amount, otherwise as a reminder.
+function setKind(k){
+  eKind = k;
+  document.querySelectorAll('#fKind button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
+  const prev = setKind.last; setKind.last = k;
+  // the text moves between the one-line description and the note box when the kind changes
+  if(k === 'note' && prev !== 'note' && !$('fNoteTxt').value.trim()) $('fNoteTxt').value = $('fDesc').value;
+  if(k !== 'note' && prev === 'note' && !$('fDesc').value.trim()) $('fDesc').value = $('fNoteTxt').value.trim().split('\n')[0];
+  document.querySelectorAll('.money-f').forEach(el => el.classList.toggle('hidden', k === 'reminder' || k === 'note'));
+  document.querySelectorAll('.date-g, .desc-f').forEach(el => el.classList.toggle('hidden', k === 'note'));
+  document.querySelectorAll('.rem-f').forEach(el => el.classList.toggle('hidden', k !== 'reminder'));
+  document.querySelectorAll('.note-f').forEach(el => el.classList.toggle('hidden', k !== 'note'));
+  $('fPaidL').parentElement.classList.toggle('hidden', k === 'note' && !editingNote);   // a new note is never done yet
+  if(!editing && !editingNote) $('editTitle').textContent = T(k === 'note' ? 'New note' : isDup ? 'title|Duplicate' : 'New entry');
+  $('fSumHint').classList.toggle('hidden', k !== 'auto');
+  $('fSum').placeholder = k === 'auto' ? T('empty = reminder') : '0,00';
+  $('fPaidT').textContent = T(k === 'expense' ? 'Paid (untick = pending / to-do)' : k === 'income' ? 'status|Received' : k === 'reminder' || k === 'note' ? 'status|Done' : 'Paid / done');
+}
+function openNote(n){
+  openEditor(null, null, 'note');
+  editingNote = n; $('editTitle').textContent = T('Edit note');
+  $('fNoteTxt').value = n.text; $('fDesc').value = n.text.split('\n')[0];
+  setCheck('fPaid', !!n.done); $('fPaidL').parentElement.classList.remove('hidden');
+  $('delBtn').classList.remove('hidden'); $('dupBtn').classList.remove('hidden');
+}
+function openEditor(item, preset, kindOverride){
+  editing = item || null; editingNote = null; setKind.last = null; $('fNoteTxt').value = '';
+  const dup = !item && preset && preset.kind && preset.kind !== 'auto';
+  isDup = dup;
+  $('editTitle').textContent = T(item ? 'Edit entry' : dup ? 'title|Duplicate' : 'New entry');
+  const x = item || Object.assign({kind:'expense', paid:false, date: selDate, time:'', description:'', account:'', inst:null, of:null, sum:null}, preset || {});
+  const k = kindOverride || x.kind;
+  setKind(k);
+  $('fKindRow').classList.remove('hidden');
+  paidTouched = false;
+  $('fDesc').value = x.description || '';
+  $('fDate').value = x.date;
+  $('fTime').value = x.time || '';
+  $('fSum').value = typeof x.sum === 'number' ? fmt(x.sum) : '';
+  $('fAcc').value = x.account || ''; $('fPlace').value = x.place || ''; $('fPlaceMap').classList.toggle('hidden', !x.place);
+  $('fInst').value = x.inst || ''; $('fOf').value = x.of || '';
+  setCheck('fPaid', !!x.paid);
+  $('accOptions').innerHTML = [...new Set(items.map(i => i.account).filter(Boolean))].map(a => `<option value="${esc(a)}">`).join('');
+  $('delBtn').classList.toggle('hidden', !item);
+  $('dupBtn').classList.toggle('hidden', !item);
+  $('editBg').classList.add('open');
+  if(!item) setTimeout(() => (k === 'note' ? $('fNoteTxt') : $('fDesc')).focus(), 80);
+}
+// Duplicate: same entry as new. An installment moves on to the next one, a month later; anything else is dated today.
+function duplicateEntry(){
+  if(editingNote){                                   // a copy of a note: same text, new and not done
+    const text = $('fNoteTxt').value; closeEditor(); openEditor(null, null, 'note'); $('fNoteTxt').value = text; return;
+  }
+  if(!editing) return;
+  const x = editing, copy = {kind: x.kind, description: x.description, account: x.account, sum: x.sum, time: x.time || '', inst: x.inst, of: x.of};
+  if(x.inst && x.of && x.inst < x.of){
+    const d = parseIso(x.date), want = d.getMonth() + 1, nd = new Date(d.getFullYear(), want, d.getDate());
+    if(nd.getMonth() !== want % 12) nd.setDate(0);              // 31st -> last day of a shorter month
+    copy.date = iso(nd); copy.inst = x.inst + 1;
+  } else copy.date = today();
+  copy.paid = x.kind !== 'reminder' && copy.date <= today();
+  closeEditor();
+  openEditor(null, copy);
+}
+function closeEditor(){ $('editBg').classList.remove('open'); editing = null; editingNote = null; }
+function parseSum(s){
+  s = String(s).trim().replace(/\s/g,'').replace(/^[−-]/, '');
+  if(!s) return null;
+  if(s.includes(',') && s.includes('.')) s = s.lastIndexOf(',') > s.lastIndexOf('.') ? s.replace(/\./g,'').replace(',','.') : s.replace(/,/g,'');
+  else if(s.includes(',')) s = s.replace(',', '.');
+  else if(/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+  const n = Number(s);
+  return isNaN(n) ? NaN : Math.round(n * 100) / 100;
+}
+function save(e){
+  e.preventDefault();
+  const before = snap();
+  if(eKind === 'note'){
+    const text = $('fNoteTxt').value.replace(/\s+$/, '');
+    if(!text.trim()){ toast(T('Write the note'), true); return; }
+    const done = !!$('fPaid').dataset.on;
+    if(editingNote) Object.assign(editingNote, {text, done});
+    else notes.push({id: nextNote++, text, done, at: today()});
+    const wasItem = editing;                         // an entry turned into a note leaves the dated list
+    if(wasItem){ items = items.filter(x => x !== wasItem); persist(); }
+    persistNotes(!!wasItem);
+    const msg = editingNote ? T('Saved') : T('Saved as {k}', {k: KLABEL().note.toLocaleLowerCase(LOC)});
+    closeEditor(); render(); undoable(msg, before); return;
+  }
+  if(!$('fDate').value){ toast(T('Pick a date'), true); return; }
+  const typed = parseSum($('fSum').value);
+  if(Number.isNaN(typed)){ toast(T('The amount must be a number'), true); return; }
+  let kind = eKind;
+  if(kind === 'auto') kind = typed === null ? 'reminder' : 'expense';
+  let sum;
+  if(kind === 'reminder') sum = editing ? editing.sum : null;   // kept, so switching back restores it
+  else {
+    if(typed === null){ toast(T('Enter the amount'), true); return; }
+    sum = kind === 'expense' ? -typed : typed;
+  }
+  const desc = $('fDesc').value.trim(), account = kind === 'reminder' ? (editing ? editing.account || '' : '') : $('fAcc').value.trim();
+  if(!desc && !account){ toast(T('Add a description'), true); return; }
+  const inst = parseInt($('fInst').value, 10), of = parseInt($('fOf').value, 10);
+  const data = {date: $('fDate').value, time: /^\d\d:\d\d/.test($('fTime').value) ? $('fTime').value.slice(0,5) : '', kind, paid: !!$('fPaid').dataset.on, description: desc, account,
+    inst: inst > 0 ? inst : null, of: of > 0 ? of : null, sum, place: kind === 'reminder' && $('fPlace').value.trim() || undefined};
+  if(editing) Object.assign(editing, data); else items.push(Object.assign({id: nextId++}, data));
+  if(editingNote){ notes = notes.filter(n => n !== editingNote); persistNotes(true); }   // a note given a date becomes an entry
+  persist();
+  selDate = data.date; const d = parseIso(selDate); calY = d.getFullYear(); calM = d.getMonth();
+  const msg = editing ? T('Saved') : isDup ? T('Copy saved') : T('Saved as {k}', {k: KLABEL()[kind].toLocaleLowerCase(LOC)});
+  closeEditor(); render(); undoable(msg, before);
+}
+function del(){
+  if(editingNote){
+    const before = snap(); notes = notes.filter(n => n !== editingNote); persistNotes(); closeEditor(); render(); undoable(T('Deleted'), before); return;
+  }
+  if(!editing) return;
+  const before = snap();
+  items = items.filter(x => x !== editing); persist(); closeEditor(); render(); undoable(T('Deleted'), before);
+}
+function togglePaid(id){
+  const x = items.find(i => i.id === id); if(!x) return;
+  const before = snap();
+  x.paid = !x.paid; persist(); render();
+  undoable(x.paid ? (x.kind === 'expense' ? T('Paid · now counted in expenses') : T('Marked as done')) : T('Marked as not done'), before);
+}
+
+// ---------- change type (from the button on each entry) ----------
+let kindTarget = null;
+function openKindMenu(id){
+  kindTarget = items.find(i => i.id === id); if(!kindTarget) return;
+  $('kindFor').textContent = label(kindTarget);
+  const cur = kindTarget.kind;
+  document.querySelectorAll('#kindBg [data-set]').forEach(b => b.classList.toggle('on', b.dataset.set === cur));
+  $('kindBg').classList.add('open');
+}
+function closeKindMenu(){ $('kindBg').classList.remove('open'); kindTarget = null; }
+function changeKind(x, k){
+  const cur = x.kind;
+  if(k === cur){ closeKindMenu(); return; }
+  const hasAmount = typeof x.sum === 'number' && !isNaN(x.sum) && x.sum !== 0;
+  closeKindMenu();
+  if(k !== 'reminder' && !hasAmount){ openEditor(x, null, k); toast(T('{k}: add the amount', {k: KLABEL()[k]})); return; }
+  if(k === 'expense'){ x.kind = 'expense'; x.sum = -Math.abs(x.sum); }
+  else if(k === 'income'){ x.kind = 'income'; x.sum = Math.abs(x.sum); }
+  else x.kind = 'reminder';
+  persist(); render(); toast(T('Changed to {k}', {k: KLABEL()[x.kind].toLocaleLowerCase(LOC)}));
+}
+document.querySelectorAll('#kindBg [data-set]').forEach(b => b.onclick = () => { if(kindTarget) changeKind(kindTarget, b.dataset.set); });
+$('kindCancel').onclick = closeKindMenu;
+$('kindBg').onclick = ev => { if(ev.target === $('kindBg')) closeKindMenu(); };
+
+// ---------- tabs & settings ----------
+let tab = 'home';
+// each tab has its own large title, which shrinks into the navigation bar when the page scrolls
+const TAB_TITLE = {home: '', cal: '', find: 'Search', more: 'More', exp: 'Expenses', todo: 'To-do', search: 'Accounts & search', leave: 'Leave', notes: 'Notes', settings: 'Settings'};
+function setTitles(){ const tt = TAB_TITLE[tab] ? T(TAB_TITLE[tab]) : ''; $('bigTitle').textContent = tt; $('navTitle').textContent = tt; document.body.classList.toggle('at-home', tab === 'home'); document.body.classList.toggle('no-title', !tt); }
+function setTab(t){
+  const prevTab = tab; tab = t;
+  // the sections open from Search, so the bar keeps Search lit there and the way back leads to it
+  const SECT = ['exp', 'todo', 'leave', 'notes', 'search', 'settings'];
+  const base = SECT.includes(t) ? 'more' : t;
+  document.querySelectorAll('.tabs button[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === base));
+  setTab.back = t === 'search' && prevTab === 'exp' ? 'exp' : 'more';
+  $('backBtn').querySelector('span').textContent = T(setTab.back === 'exp' ? 'Expenses' : 'More');
+  ['home','cal','find','more','exp','todo','search','leave','notes','settings'].forEach(v => $('v-' + v).classList.toggle('hidden', v !== t));
+  $('pdfBtn').classList.toggle('hidden', t !== 'search');   // the search results; the month's PDF is in Search
+  $('addBtn').classList.toggle('hidden', t === 'settings');
+  $('settingsBtn').classList.toggle('on', t === 'settings');
+  $('backBtn').classList.toggle('hidden', !SECT.includes(t)); $('brandBtn').classList.toggle('hidden', SECT.includes(t));
+  if(prevTab === 'settings' && t !== 'settings') closeSettings();
+  if(t === 'settings') openSettings();
+  setTitles();
+  render(); window.scrollTo(0, 0);
+}
+// ---------- home ----------
+function monthInto(prefix, list){
+  const mt = totals(list), P = id => $(prefix + id);
+  // expenses = paid + still to pay; what is left counts both
+  const out = mt.exp + mt.due, left = mt.income - out;
+  P('Inc').textContent = money(mt.income); P('Exp').textContent = money(out);
+  P('Bal').textContent = money(left); P('Bal').className = 'num' + (left < 0 ? ' neg' : '');
+  P('Due').textContent = mt.due ? T('of which pending {amt}', {amt: money(mt.due)}) : '';
+}
+let homeEarlier = false;          // the home list starts today; the days before it on request
+// Search: results as you type; otherwise the sections, each with something useful on the right
+function renderFind(){
+  $('aboutVer').textContent = APP_VERSION; $('aboutBy').textContent = T(APP_AUTHOR);
+  const td = today(), open = x => !x.paid && !isInc(x), d = parseIso(td);
+  const wk = iso(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 7));
+  const late = items.filter(x => open(x) && x.date < td), soon = items.filter(x => open(x) && x.date >= td && x.date <= wk);
+  const sd = totals(soon).due + totals(late).due;
+  $('hnTodo').textContent = sd ? money(sd) : '';
+  $('hnTodoN').textContent = soon.length + late.length; $('hnTodoN').classList.toggle('hidden', !(soon.length + late.length));
+  $('hnTodoN').classList.toggle('calm', !late.length);
+  const lb = lvBalances(), nb = lb.find(b => b.type === 'Κανονική') || lb[0];
+  $('hnLeave').textContent = nb ? `${lvFmt(nb.left)} ${T(Math.abs(nb.left) === 1 ? 'day left' : 'days left')}` : '';
+  const mt = totals(items.filter(x => x.kind === 'expense' && x.date.slice(0, 7) === td.slice(0, 7))); $('hnExp').textContent = money(mt.exp + mt.due);
+  const on = notes.filter(n => !n.done).length; $('hnNotes').textContent = on ? String(on) : '';
+  $('hnPdf').textContent = MONTHS[calM] + ' ' + calY;
+}
+function renderHome(){
+  const td = today(), open = x => !x.paid && !isInc(x), mk = monthKey(calY, calM);
+  $('hmTitle').textContent = MONTHS[calM] + ' ' + calY;
+  $('hToday').classList.toggle('hidden', mk === td.slice(0, 7) && selDate === td);
+  $('hGrid').innerHTML = gridHtml();
+  const month = items.filter(x => x.date.slice(0, 7) === mk).sort(byDateAsc);
+  // overdue, from any month
+  const late = items.filter(x => open(x) && x.date < td).sort(byDateAsc);
+  $('hLateCard').classList.toggle('hidden', !late.length);
+  $('hLate').innerHTML = late.map(x => itemHtml(x, true)).join('');
+  $('hLateSum').textContent = totals(late).due ? money(totals(late).due) : '';
+  // the month, day by day; today and the chosen day are marked
+  const cur = mk === td.slice(0, 7), earlier = cur && !homeEarlier ? month.filter(x => x.date < td) : [];
+  const shownM = earlier.length ? month.filter(x => x.date >= td) : month;
+  $('hMonth').innerHTML = (earlier.length ? `<button type="button" class="more" id="hEarlier">${esc(T('Earlier this month · {n}', {n: earlier.length}))}</button>` : '')
+    + (shownM.length ? listByDay(shownM, 0, false) : `<div class="empty">${esc(T(month.length ? 'Nothing from today on.' : 'Nothing this month.'))}</div>`);
+  if($('hEarlier')) $('hEarlier').onclick = () => { homeEarlier = true; renderHome(); };
+  document.querySelectorAll('#hMonth .group-h').forEach(g => { const k = g.dataset.date; g.classList.toggle('is-today', k === td); g.classList.toggle('is-sel', k === selDate && k !== td); });
+  // a red badge on To-do while anything is overdue, as on the iPhone
+  const bd = document.querySelector('.tabs [data-tab="home"] .tbadge');
+  bd.textContent = late.length; bd.classList.toggle('hidden', !late.length);
+}
+// tapping a day on the home calendar: its entries come into view
+function homeShowDay(k){
+  const g = document.querySelector(`#hMonth .group-h[data-date="${k}"]`);
+  if(g) g.scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+function render(){
+  if(tab === 'home') renderHome(); else if(tab === 'cal') renderCal(); else if(tab === 'todo') renderTodo(); else if(tab === 'leave') renderLeave(); else if(tab === 'notes') renderNotes(); else if(tab === 'find') renderGlobal(); else if(tab === 'more') renderFind(); else if(tab === 'exp') renderExp(); else renderSearch();
+  updateFileInfo();
+}
+function openSettings(){ $('sCur').value = cfg.cur; updateFileInfo(); updateUndo(); }
+function closeSettings(e){ if(e) e.preventDefault(); cfg = Object.assign(cfg, {cur: $('sCur').value.trim()}); store.set('cfg', cfg); render(); }
+
+// ---------- events ----------
+document.addEventListener('click', ev => {
+  const lr = ev.target.closest('[data-lvr]');
+  if(lr){ openLeave(lr.dataset.lvr.split(',').map(Number)); return; }
+  const mp = ev.target.closest('[data-map]');
+  if(mp){ ev.stopPropagation(); openMap(mp.dataset.map); return; }
+  const nt = ev.target.closest('[data-ntoggle]');
+  if(nt){ ev.stopPropagation(); toggleNote(Number(nt.dataset.ntoggle)); return; }
+  const nr = ev.target.closest('.item[data-nid]');
+  if(nr){ const n = notes.find(i => i.id === Number(nr.dataset.nid)); if(n) openNote(n); return; }
+  const ac = ev.target.closest('[data-acc]');
+  if(ac){ $('qAcc').value = $('qAcc').value === ac.dataset.acc ? '' : ac.dataset.acc; searchLimit = 150; render(); return; }
+  const kc = ev.target.closest('[data-kind]');
+  if(kc){ ev.stopPropagation(); openKindMenu(Number(kc.dataset.kind)); return; }
+  const t = ev.target.closest('[data-toggle]');
+  if(t){ ev.stopPropagation(); togglePaid(Number(t.dataset.toggle)); return; }
+  const it = ev.target.closest('.item[data-id]');
+  if(it){ openEditor(items.find(i => i.id === Number(it.dataset.id))); return; }
+  const day = ev.target.closest('.day[data-date]');
+  if(day){ selDate = day.dataset.date; const d = parseIso(selDate); if(d.getMonth() !== calM){ calY = d.getFullYear(); calM = d.getMonth(); } if(selDate < today()) homeEarlier = true; render(); if(tab === 'home') homeShowDay(selDate); return; }
+  if(ev.target.id === 'moreBtn'){ searchLimit += 150; render(); }
+});
+document.querySelectorAll('.tabs button[data-tab]').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+// a row tapped on the widget: show that entry (on start, or when the app was already open)
+window.onWidgetOpen = function(){
+  const id = Number(window.Android && window.Android.takeOpen ? window.Android.takeOpen() : 0);
+  const x = id && items.find(i => i.id === id); if(!x) return;
+  const d = parseIso(x.date); calY = d.getFullYear(); calM = d.getMonth(); selDate = x.date;
+  if(x.date < today()) homeEarlier = true;
+  document.querySelectorAll('.sheet-bg.open').forEach(b => b.classList.remove('open'));
+  setTab('home'); openEditor(x);
+};
+setTimeout(window.onWidgetOpen, 300);
+$('fPlace').oninput = () => $('fPlaceMap').classList.toggle('hidden', !$('fPlace').value.trim());
+$('fPlaceMap').onclick = () => openMap($('fPlace').value.trim());
+$('tabAdd').onclick = () => $('addBtn').click();
+$('findPdf').onclick = () => $('calPdf').click();
+$('hPrev').onclick = () => { if(--calM < 0){ calM = 11; calY--; } selDate = iso(new Date(calY, calM, 1)); render(); };
+$('hNext').onclick = () => { if(++calM > 11){ calM = 0; calY++; } selDate = iso(new Date(calY, calM, 1)); render(); };
+$('hToday').onclick = () => { homeEarlier = false; const d = new Date(); calY = d.getFullYear(); calM = d.getMonth(); selDate = today(); render(); homeShowDay(selDate); };
+$('expPrev').onclick = () => { if(--expM < 0){ expM = 11; expY--; } render(); };
+$('expNext').onclick = () => { if(++expM > 11){ expM = 0; expY++; } render(); };
+$('expToday').onclick = () => { const d = new Date(); expY = d.getFullYear(); expM = d.getMonth(); render(); };
+$('calPrev').onclick = () => { if(--calM < 0){ calM = 11; calY--; } render(); };
+$('pdfBtn').onclick = () => $(tab === 'search' ? 'searchPdf' : 'calPdf').click();
+$('calNext').onclick = () => { if(++calM > 11){ calM = 0; calY++; } render(); };
+// swipe the calendar left or right to change month
+(() => { let sx = null, sy = 0;
+  $('grid').addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, {passive: true});
+  $('grid').addEventListener('touchend', e => {
+    if(sx === null) return;
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
+    if(Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) $(dx < 0 ? 'calNext' : 'calPrev').click();
+  }, {passive: true});
+})();
+$('calToday').onclick = goToday;
+$('calPdf').onclick = () => makePdf('Calendarium — ' + MONTHS[calM] + ' ' + calY, T('Monthly statement'), calItems(), 'Calendarium ' + monthKey(calY, calM));
+$('searchPdf').onclick = () => {
+  if(!searchActive()){ toast(T('Search for something first'), true); return; }
+  const bits = [];
+  if($('q').value.trim()) bits.push('“' + $('q').value.trim() + '”');
+  if($('qAcc').value) bits.push($('qAcc').value);
+  if(searchF !== 'all') bits.push(T('search|' + {expense:'expenses', income:'income', pending:'pending'}[searchF]));
+  if($('qFrom').value || $('qTo').value) bits.push(($('qFrom').value ? fullDate($('qFrom').value) : '…') + ' – ' + ($('qTo').value ? fullDate($('qTo').value) : '…'));
+  makePdf(T('Calendarium — search results'), bits.join(' · '), searchResults(), 'Calendarium search ' + today());
+};
+const chipGroup = (id, set) => $(id).querySelectorAll('button').forEach(b => b.onclick = () => {
+  $(id).querySelectorAll('button').forEach(o => o.classList.toggle('on', o === b)); set(b.dataset.f); searchLimit = 150; render();
+});
+chipGroup('searchChips', f => searchF = f);
+let qTimer; $('q').oninput = () => { clearTimeout(qTimer); qTimer = setTimeout(() => { searchLimit = 150; render(); }, 180); };
+['qAcc','qFrom','qTo'].forEach(id => $(id).onchange = () => { searchLimit = 150; render(); });
+$('addBtn').onclick = () => tab === 'leave' ? openLeave(null) : tab === 'notes' ? openEditor(null, {date: today()}, 'note') : openEditor(null, {date: tab === 'cal' || tab === 'home' ? selDate : today()});
+document.querySelectorAll('#lvMode button').forEach(b => b.onclick = () => setLvMode(b.dataset.m));
+['lvType','lvFrom','lvTo','lvDays','lvDate'].forEach(id => $(id).addEventListener('input', lvCalc));
+$('lvFrom').addEventListener('change', () => { if(!$('lvTo').value || $('lvTo').value < $('lvFrom').value) $('lvTo').value = $('lvFrom').value; lvCalc(); });
+$('lvForm').onsubmit = saveLeave;
+$('lvAllowEdit').onclick = openAllow;
+$('alForm').onsubmit = saveAllow;
+$('alCancel').onclick = () => $('alBg').classList.remove('open');
+$('alBg').onclick = ev => { if(ev.target === $('alBg')) $('alBg').classList.remove('open'); };
+$('lvCancel').onclick = closeLeave;
+$('lvDel').onclick = deleteLeave;
+$('lvBg').onclick = ev => { if(ev.target === $('lvBg')) closeLeave(); };
+document.querySelectorAll('#fKind button').forEach(b => b.onclick = () => { setKind(b.dataset.k); if(!editing && !paidTouched){ if(b.dataset.k === 'reminder') setCheck('fPaid', false); else autoPaid(); } if(!editing) setTimeout(() => $('fDesc').focus(), 30); });
+// New entry: an amount on a past/today date means it's already paid; no amount means a to-do reminder.
+let paidTouched = false;
+const autoPaid = () => { if(!editing && !paidTouched) setCheck('fPaid', $('fSum').value.trim() !== '' && $('fDate').value <= today()); };
+$('fSum').oninput = autoPaid;
+$('fDate').onchange = autoPaid;
+$('fPaidL').onclick = ev => { ev.preventDefault(); paidTouched = true; setCheck('fPaid', !$('fPaid').dataset.on); };
+$('cancelBtn').onclick = closeEditor;
+$('dupBtn').onclick = duplicateEntry;
+$('fTimeClr').onclick = () => { $('fTime').value = ''; };
+$('delBtn').onclick = del;
+$('editForm').onsubmit = save;
+$('editBg').onclick = ev => { if(ev.target === $('editBg')) closeEditor(); };
+$('settingsBtn').onclick = () => setTab('settings');
+$('brandBtn').onclick = () => { if(tab === 'home') window.scrollTo({top: 0, behavior: 'smooth'}); else setTab('home'); };
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => setTab(b.dataset.go));
+$('sCur').onchange = () => closeSettings();
+$('navToday').onclick = () => goToday();
+document.querySelectorAll('#themeSeg button').forEach(b => b.onclick = () => { cfg.theme = b.dataset.th; store.set('cfg', cfg); applyTheme(); syncWidget(); });
+if(window.matchMedia) try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch(e){}
+$('syncLoad').onclick = syncLoad; $('syncKeep').onclick = syncKeep;
+document.addEventListener('visibilitychange', syncCheck); window.addEventListener('focus', syncCheck);
+if(DESK){ $('deskOpen').onclick = deskOpen; $('deskNew').onclick = deskNew; $('deskUnlink').onclick = deskUnlink; $('deskAllow').onclick = deskAllow; deskStart(); }
+setTimeout(syncCheck, 800);
+$('cloudPick').onclick = () => { cloudOpening = false; if(window.Android && window.Android.pickCloud) window.Android.pickCloud(); else toast(T('Spreadsheet saving works in the Android app.')); };
+$('cloudStop').onclick = () => { if(window.Android && window.Android.clearCloud) window.Android.clearCloud(); cloud = {on:false, name:'', prov:'', saved:null, error:false}; store.set('cloud', cloud); updateFileInfo(); toast(T('Cloud copy stopped')); };
+// the small title appears in the navigation bar once the large one has scrolled away
+window.addEventListener('scroll', () => document.body.classList.toggle('scrolled', window.scrollY > 44), {passive: true});
+$('setForm').onsubmit = closeSettings;
+$('setBg').onclick = ev => { if(ev.target === $('setBg')) closeSettings(); };
+$('saveNow').onclick = () => writeFile(true);
+$('exportBtn').onclick = exportSheet;
+$('importBtn').onclick = importSheet;
+$('undoImport').onclick = undoImport;
+$('impReplace').onclick = () => applyImport(true);
+$('impAdd').onclick = () => applyImport(false);
+$('impCancel').onclick = closeImport;
+$('impBg').onclick = ev => { if(ev.target === $('impBg')) closeImport(); };
+$('backBtn').onclick = () => setTab(setTab.back || 'home');
+// On a computer: the browser's Back, the mouse's back button and Alt+← do what Android's back does;
+// Esc closes a form. A history step is added only while there is something to go back from.
+if(!window.Android){
+  let armed = false;
+  const needsBack = () => tab !== 'home' || !!document.querySelector('.sheet-bg.open');
+  const arm = () => { if(!armed && needsBack()){ try{ history.pushState({calendarium: 1}, ''); armed = true; }catch(e){} } };
+  window.addEventListener('popstate', () => { armed = false; window.onAndroidBack(); setTimeout(arm, 0); });
+  document.addEventListener('click', () => setTimeout(arm, 0));
+  document.addEventListener('keydown', ev => { if(ev.key === 'Escape' && needsBack()){ ev.preventDefault(); if(armed) history.back(); else window.onAndroidBack(); } });
+}
+window.onAndroidBack = function(){
+  if($('alBg').classList.contains('open')){ $('alBg').classList.remove('open'); return true; }
+  if($('lvBg').classList.contains('open')){ closeLeave(); return true; }
+  if($('impBg').classList.contains('open')){ closeImport(); return true; }
+  if($('kindBg').classList.contains('open')){ closeKindMenu(); return true; }
+  if($('editBg').classList.contains('open')){ closeEditor(); return true; }
+  if(tab !== 'home'){ setTab(['exp', 'todo', 'leave', 'notes', 'search', 'settings'].includes(tab) ? (setTab.back || 'more') : 'home'); return true; }   // back: to the home page, then out of the app
+  return false;
+};
+window.onAndroidPermission = function(){ if(items.length) writeFile(false); };
+// Opening the app again goes to today's day on the calendar. Android keeps the app in memory in the background,
+// so otherwise it would come back on whatever day was showing before (yesterday, after a night).
+// A quick switch to another app and back (under 5 minutes, same day) leaves everything as it was,
+// and nothing moves while an entry or a settings panel is open.
+let hiddenAt = 0, hiddenDay = today();
+function goToday(){
+  const n = new Date(); calY = n.getFullYear(); calM = n.getMonth(); selDate = iso(n);
+  if(tab !== 'home') setTab('home'); else { render(); window.scrollTo(0, 0); }
+}
+document.addEventListener('visibilitychange', () => {
+  if(document.hidden){ hiddenAt = Date.now(); hiddenDay = today(); return; }
+  applyTheme();   // the phone may have switched between light and dark meanwhile
+  const away = Date.now() - hiddenAt > 5 * 60e3 || today() !== hiddenDay;
+  if(away && !document.querySelector('.sheet-bg.open')) goToday(); else render();
+  syncWidget();
+});
+
+// ---------- start ----------
+translatePage(); setTitles();
+syncWidget();
+if(fileMoved && (items.length || leaves.length)) setTimeout(() => writeFile(false), 800);   // write the spreadsheet in its new place right away
+document.querySelectorAll('#langSeg button').forEach(b => b.onclick = () => setLang(b.dataset.lang));
+if(!store.get('seedLv1', false)){
+  if(!leaves.length && Array.isArray(window.PLANNER_LEAVES_V1)){ window.PLANNER_LEAVES_V1.forEach(x => leaves.push(Object.assign({id: nextLv++}, x))); persistLeaves(); }
+  store.set('seedLv1', true);
+}
+lvAutoGrant();
+migrate();
+dropAccounting();
+const imported = importSeed();
+if(imported){ persist(); setTimeout(() => toast(T('Loaded {n} entries from your corrected spreadsheet', {n: imported})), 300); }
+render();
+if(!imported && items.length && (!fileState.saved || fileState.error || !store.get('xlsxV2', false))) writeFile(false);
+store.set('xlsxV2', true);
+})();
+</script>
+<script>if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});</script></body>
+</html>
