@@ -471,11 +471,11 @@ html[data-theme=dark] #langSeg button.on,html[data-theme=dark] #themeSeg button.
 .brand{display:flex;align-items:center;gap:8px;padding:0 6px;font-size:19px;font-weight:700;color:var(--ink)}
 .brand img{width:30px;height:30px}
 /* a discreet top bar: small icon and name on the main pages; a way back inside the sections */
-.brand{gap:8px;padding:0 4px;font-size:17px;font-weight:600;color:var(--ink);letter-spacing:.01em}
-.brand img{width:24px;height:24px}
-.brand span{position:relative;top:1px}   /* sits on the icon's optical centre */
+.brand{gap:9px;padding:0 4px;font-size:19px;font-weight:600;color:var(--ink);letter-spacing:.01em}
+.brand img{width:28px;height:28px}
+.brand span{position:relative;top:2px}   /* sits on the icon's optical centre */
 /* the top bar matches the bottom one: same see-through fill and a hairline, always */
-.navbar{background:var(--tabbar);border-bottom-color:var(--sep)!important;margin-bottom:10px}
+.navbar{background:var(--bar);border-bottom-color:transparent!important;margin-bottom:10px}   /* same colour as the page: no fill, no line */
 .brand.hidden{display:none}
 
 .back-btn{display:flex;align-items:center;gap:0;height:44px;padding:0 8px 0 0;margin-left:-4px;color:var(--tint);font:inherit;font-size:17px}
@@ -484,7 +484,7 @@ html[data-theme=dark] #langSeg button.on,html[data-theme=dark] #themeSeg button.
 #settingsBtn.on{opacity:.45}
 body.no-title .large-title h1{display:none}
 /* tighter top: a lower bar, and on the home page no title space unless there is a saving problem to show */
-.navbar{height:36px;padding:0 6px 0 12px}   /* logo on the cards' left edge, gear on their right edge */
+.navbar{height:42px;padding:0 6px 0 12px}   /* logo on the cards' left edge, gear on their right edge */
 body.no-title .large-title{padding:0 16px 4px}
 body.no-title .large-title:has(small:empty){display:none}
 .large-title{padding:0 16px 8px}
@@ -882,7 +882,7 @@ const store = {
   set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
 };
 // Shown at the bottom of Settings. APP_VERSION is what people see; Android's own version number keeps counting up underneath.
-const APP_VERSION = '1.14', APP_AUTHOR = 'Dimitrios Grigoropoulos', APP_YEAR = 2026;
+const APP_VERSION = '1.15', APP_AUTHOR = 'Dimitrios Grigoropoulos', APP_YEAR = 2026;
 let cfg = store.get('cfg', {cur:'€'});
 // ---------- light / dark ----------
 // Auto follows the phone (asked from Android, which knows its dark-mode setting); Light and Dark are fixed.

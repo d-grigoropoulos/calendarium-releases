@@ -1,6 +1,6 @@
-# Calendarium – web app
+# Calendarium
 
-The installable version of Calendarium for Windows (Edge or Chrome): calendar, reminders, expenses, leave and notes, in Greek and English.
+Calendarium for Windows, Mac (installable web app) and Android: calendar, reminders, expenses, leave and notes, in Greek and English.
 
 **Open:** https://d-grigoropoulos.github.io/calendarium-releases/
 In Edge or Chrome, choose **Install** (the icon at the right of the address bar, or menu → Apps → Install Calendarium). It then opens in its own window from the Start menu and works offline.
@@ -8,5 +8,12 @@ In Edge or Chrome, choose **Install** (the icon at the right of the address bar,
 Your entries stay on your computer, in the browser and in the Excel file you choose under Settings → Storage. Nothing is sent to this site.
 
 `Calendarium.html` is the same app in one file, to run from any folder.
+
+## Android
+
+**Download:** https://d-grigoropoulos.github.io/calendarium-releases/android/Calendarium.apk
+Open the link on the phone and install it (allow installing from your browser when asked). Updates install over the previous version and keep your entries. Includes a home-screen widget, and saves to `Documents/Calendarium/Calendarium.xlsx`.
+
+Current version: 1.15
 
 Built from the private source; not for commercial use.
