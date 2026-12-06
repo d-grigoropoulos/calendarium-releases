@@ -12,16 +12,12 @@
   --today:#e9b949;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-/* one font everywhere: Roboto, carried by the app so phone and computer look the same (Apache License 2.0) */
-@font-face{font-family:Roboto;font-weight:400;font-display:swap;src:url(fonts/roboto-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2022,U+2190-21FF,U+2264-2265}
-@font-face{font-family:Roboto;font-weight:400;font-display:swap;src:url(fonts/roboto-greek-400-normal.woff2) format('woff2');unicode-range:U+0370-03FF,U+1F00-1FFF}
-@font-face{font-family:Roboto;font-weight:500;font-display:swap;src:url(fonts/roboto-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2022,U+2190-21FF,U+2264-2265}
-@font-face{font-family:Roboto;font-weight:500;font-display:swap;src:url(fonts/roboto-greek-500-normal.woff2) format('woff2');unicode-range:U+0370-03FF,U+1F00-1FFF}
-@font-face{font-family:Roboto;font-weight:600;font-display:swap;src:url(fonts/roboto-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2022,U+2190-21FF,U+2264-2265}
-@font-face{font-family:Roboto;font-weight:600;font-display:swap;src:url(fonts/roboto-greek-600-normal.woff2) format('woff2');unicode-range:U+0370-03FF,U+1F00-1FFF}
-@font-face{font-family:Roboto;font-weight:700;font-display:swap;src:url(fonts/roboto-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2022,U+2190-21FF,U+2264-2265}
-@font-face{font-family:Roboto;font-weight:700;font-display:swap;src:url(fonts/roboto-greek-700-normal.woff2) format('woff2');unicode-range:U+0370-03FF,U+1F00-1FFF}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Roboto,system-ui,-apple-system,sans-serif}
+/* one font everywhere: Noto Sans SemiCondensed, carried by the app so phone and computer look the same (SIL Open Font License, fonts/LICENSE.txt); its digits are equal-width */
+@font-face{font-family:'Noto Sans';font-weight:400;font-display:swap;src:url(fonts/notosans-sc-400.woff2) format('woff2')}
+@font-face{font-family:'Noto Sans';font-weight:500;font-display:swap;src:url(fonts/notosans-sc-500.woff2) format('woff2')}
+@font-face{font-family:'Noto Sans';font-weight:600;font-display:swap;src:url(fonts/notosans-sc-600.woff2) format('woff2')}
+@font-face{font-family:'Noto Sans';font-weight:700;font-display:swap;src:url(fonts/notosans-sc-700.woff2) format('woff2')}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 'Noto Sans',system-ui,-apple-system,sans-serif}
 button,input,select,textarea{font-family:inherit}
 body{padding-bottom:96px}
 button,select{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
@@ -351,7 +347,7 @@ input:focus,select.inp:focus{outline:0}
 #langSeg button.on,#themeSeg button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.08)}
 #undoImport{color:var(--tint);font-size:17px}
 .about{display:block;text-align:center;border:0;margin:28px 16px 8px;padding:0}
-.about img{width:44px;height:44px;display:block;margin:0 auto 2px;padding:9px;box-sizing:content-box;background:var(--card);border:.5px solid var(--sep);border-radius:14px}   /* the icon on a tile, as on the home screen */
+.about img{width:48px;height:48px;display:block;margin:0 auto 4px}
 .about b{font-size:18px;font-weight:700;letter-spacing:0}
 .about em{font-weight:400}
 .about span{white-space:normal}
@@ -450,7 +446,7 @@ html[data-theme=dark] .save-main{color:#fff}
 /* dark theme: black background, dark grey groups, as on iPhone */
 html[data-theme=dark]{color-scheme:dark;
   --bg:#000; --card:#1c1c1e; --ink:#f2f2f7; --muted:#8e8e93; --line:#38383a; --sep:#38383a; --fill:#2c2c2e;
-  --bar:rgba(0,0,0,.82); --tabbar:rgba(22,22,24,.94);
+  --bar:rgba(0,0,0,.86); --tabbar:rgba(22,22,24,.94);
   --tint:#34c27f; --accent:#34c27f; --accent-ink:#000; --accent-soft:#17382a;
   --exp:#ff6d58; --exp-soft:#3a1e19; --inc:#3dcc85; --inc-soft:#17382a; --red:#ff6d58;
   --acc:#e0b866; --acc-soft:#3a2f17; --lv:#a89cf0; --lv-soft:#2b2640; --today:#e9b949}
@@ -473,9 +469,10 @@ html[data-theme=dark] #langSeg button.on,html[data-theme=dark] #themeSeg button.
 /* a discreet top bar: small icon and name on the main pages; a way back inside the sections */
 .brand{gap:9px;padding:0 4px;font-size:19px;font-weight:600;color:var(--ink);letter-spacing:.01em}
 .brand img{width:28px;height:28px}
-.brand span{position:relative;top:2px}   /* sits on the icon's optical centre */
+.brand span{position:relative;top:1px}   /* sits on the icon's optical centre */
+.brand .brand-ver{font-style:normal;font-size:11.5px;font-weight:400;color:var(--muted);opacity:.8;margin-left:-3px;position:relative;top:5px;font-variant-numeric:tabular-nums;letter-spacing:0}   /* the version, small and quiet */
 /* the top bar matches the bottom one: same see-through fill and a hairline, always */
-.navbar{background:var(--bar);border-bottom-color:transparent!important;margin-bottom:10px}   /* same colour as the page: no fill, no line */
+.navbar{background:var(--bar);border-bottom-color:transparent!important;margin-bottom:4px!important}   /* same colour as the page: no fill, no line */
 .brand.hidden{display:none}
 
 .back-btn{display:flex;align-items:center;gap:0;height:44px;padding:0 8px 0 0;margin-left:-4px;color:var(--tint);font:inherit;font-size:17px}
@@ -512,7 +509,7 @@ body.no-title .large-title:has(small:empty){display:none}
 <!-- Navigation bar (stays at the top) and the large title (scrolls away), as on iPhone -->
 <header class="navbar">
   <!-- the app's icon and name: always here, and a tap brings you back to the home page -->
-  <button type="button" class="brand" id="brandBtn" aria-label="Home"><img src="icon96.png" alt=""><span>Calendarium</span></button>
+  <button type="button" class="brand" id="brandBtn" aria-label="Home"><img src="icon96.png" alt=""><span>Calendarium</span><em class="brand-ver" id="brandVer"></em></button>
   <!-- on every other page the logo gives way to a way back -->
   <button type="button" class="back-btn hidden" id="backBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>Home</span></button>
   <button type="button" class="hidden" id="navToday"></button><span class="hidden" id="navTitle"></span>
@@ -622,8 +619,6 @@ body.no-title .large-title:has(small:empty){display:none}
   <div class="group nav-list">
     <button type="button" class="grow gbtn" data-go="settings"><span class="gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></span><span class="gname">Settings</span><span class="chev">›</span></button>
   </div>
-  <!-- the app, its version and its maker, at the foot of More -->
-  <div class="about"><img src="icon96.png" alt=""><b>Calendarium <em id="aboutVer"></em></b><span id="aboutBy"></span></div>
 </main>
 
 <!-- Expenses: one month at a time -->
@@ -821,6 +816,8 @@ body.no-title .large-title:has(small:empty){display:none}
     <div class="gfoot">Export saves all entries and leave as an Excel file wherever you choose (Downloads, Google Drive, email…). Import reads an Excel file in the same layout, including a leave file on its own.</div>
     <button type="submit" class="hidden">Done</button>
   </form>
+  <!-- the app, its version and its maker, at the foot of Settings -->
+  <div class="about"><img src="icon96.png" alt=""><b>Calendarium <em id="aboutVer"></em></b><span id="aboutBy"></span></div>
 </main>
 
 <!-- The shared file was saved by another device since this one last saved it -->
@@ -882,7 +879,7 @@ const store = {
   set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
 };
 // Shown at the bottom of Settings. APP_VERSION is what people see; Android's own version number keeps counting up underneath.
-const APP_VERSION = '1.15', APP_AUTHOR = 'Dimitrios Grigoropoulos', APP_YEAR = 2026;
+const APP_VERSION = '1.16', APP_AUTHOR = 'Dimitrios Grigoropoulos', APP_YEAR = 2026;
 let cfg = store.get('cfg', {cur:'€'});
 // ---------- light / dark ----------
 // Auto follows the phone (asked from Android, which knows its dark-mode setting); Light and Dark are fixed.
@@ -938,7 +935,7 @@ function translatePage(){
 function setLang(l){
   LANG = l; store.set('lang', l);
   MONTHS = I18N.months[LANG] || I18N.months.en; DOW = I18N.dow[LANG] || I18N.dow.en; LOC = LANG === 'el' ? 'el-GR' : 'en-GB';
-  translatePage(); updateUndo(); render(); syncWidget(); setTitles();
+  translatePage(); updateUndo(); $('aboutBy').textContent = T(APP_AUTHOR); render(); syncWidget(); setTitles();
 }
 const iso = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const parseIso = s => { const p = s.split('-').map(Number); return new Date(p[0], p[1]-1, p[2]); };
@@ -2315,7 +2312,6 @@ function monthInto(prefix, list){
 let homeEarlier = false;          // the home list starts today; the days before it on request
 // Search: results as you type; otherwise the sections, each with something useful on the right
 function renderFind(){
-  $('aboutVer').textContent = APP_VERSION; $('aboutBy').textContent = T(APP_AUTHOR);
   const td = today(), open = x => !x.paid && !isInc(x), d = parseIso(td);
   const wk = iso(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 7));
   const late = items.filter(x => open(x) && x.date < td), soon = items.filter(x => open(x) && x.date >= td && x.date <= wk);
@@ -2434,11 +2430,15 @@ const chipGroup = (id, set) => $(id).querySelectorAll('button').forEach(b => b.o
 });
 chipGroup('searchChips', f => searchF = f);
 let qTimer; $('q').oninput = () => { clearTimeout(qTimer); qTimer = setTimeout(() => { searchLimit = 150; render(); }, 180); };
-['qAcc','qFrom','qTo'].forEach(id => $(id).onchange = () => { searchLimit = 150; render(); });
+['qAcc','qFrom','qTo'].forEach(id => $(id).onchange = () => {
+  const f = $('qFrom'), t = $('qTo');   // never an end before the start
+  if(f.value && t.value && t.value < f.value){ if(id === 'qTo') f.value = t.value; else t.value = f.value; }
+  searchLimit = 150; render(); });
 $('addBtn').onclick = () => tab === 'leave' ? openLeave(null) : tab === 'notes' ? openEditor(null, {date: today()}, 'note') : openEditor(null, {date: tab === 'cal' || tab === 'home' ? selDate : today()});
 document.querySelectorAll('#lvMode button').forEach(b => b.onclick = () => setLvMode(b.dataset.m));
 ['lvType','lvFrom','lvTo','lvDays','lvDate'].forEach(id => $(id).addEventListener('input', lvCalc));
-$('lvFrom').addEventListener('change', () => { if(!$('lvTo').value || $('lvTo').value < $('lvFrom').value) $('lvTo').value = $('lvFrom').value; lvCalc(); });
+$('lvFrom').addEventListener('change', () => { $('lvTo').value = $('lvFrom').value; lvCalc(); });   // one day unless an end is picked
+$('lvTo').addEventListener('change', () => { if($('lvFrom').value && $('lvTo').value && $('lvTo').value < $('lvFrom').value){ $('lvFrom').value = $('lvTo').value; lvCalc(); } });
 $('lvForm').onsubmit = saveLeave;
 $('lvAllowEdit').onclick = openAllow;
 $('alForm').onsubmit = saveAllow;
@@ -2461,6 +2461,7 @@ $('delBtn').onclick = del;
 $('editForm').onsubmit = save;
 $('editBg').onclick = ev => { if(ev.target === $('editBg')) closeEditor(); };
 $('settingsBtn').onclick = () => setTab('settings');
+$('brandVer').textContent = $('aboutVer').textContent = APP_VERSION; $('aboutBy').textContent = T(APP_AUTHOR);
 $('brandBtn').onclick = () => { if(tab === 'home') window.scrollTo({top: 0, behavior: 'smooth'}); else setTab('home'); };
 document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => setTab(b.dataset.go));
 $('sCur').onchange = () => closeSettings();
