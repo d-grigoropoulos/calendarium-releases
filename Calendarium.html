@@ -206,23 +206,24 @@ button.group-h.fold{width:100%;text-align:left;font:inherit;font-size:13px;font-
 
 /* ---------- PDF report ---------- */
 #print{display:none}
-@page{size:A4;margin:14mm 12mm}
+@page{size:A4;margin:9mm 9mm}
 @media print{
   /* the report is always black on white paper, whatever the app's background or dark mode */
-  html,body{padding:0;font-size:10pt}
+  html,body{padding:0;font-size:10pt!important}   /* !important: the wide-screen rule further down would otherwise make it 12pt */
+  body{max-width:none!important;margin:0!important}   /* the full width of the paper, not the phone-width column of a wide screen */
   html,body,html[data-theme=dark],html[data-theme=dark] body{background:#fff!important;color:#111!important;color-scheme:light}
   #print,#print *{background:transparent!important}
   body > *:not(#print){display:none!important}
   #print{display:block;color:#111}
-  #print h1{font-size:17pt;margin:0 0 2pt}
-  #print .sub{color:#555;margin:0 0 12pt;font-size:10pt}
-  #print .sum{display:flex;gap:8pt;margin-bottom:12pt}
-  #print .sum div{flex:1;border:1px solid #ccc;border-radius:6pt;padding:6pt 8pt}
+  #print h1{font-size:17pt;margin:0 0 7pt}
+  #print .sub{color:#555;margin:-6pt 0 7pt;font-size:10pt}
+  #print .sum{display:flex;gap:6pt;margin-bottom:8pt}
+  #print .sum div{flex:1;border:1px solid #ccc;border-radius:5pt;padding:4pt 7pt}
   #print .sum small{display:block;color:#666;font-size:8.5pt}
   #print .sum b{font-size:12pt}
   #print table{width:100%;border-collapse:collapse}
-  #print th{text-align:left;font-size:8.5pt;color:#555;border-bottom:1.5px solid #333;padding:4pt}
-  #print td{border-bottom:1px solid #e2e2e2;padding:3.5pt 4pt;vertical-align:top}
+  #print th{text-align:left;font-size:8.5pt;color:#555;border-bottom:1.5px solid #333;padding:3pt 4pt}
+  #print td{border-bottom:1px solid #e2e2e2;padding:2.5pt 4pt;vertical-align:top}
   #print tr{page-break-inside:avoid}
   #print .r{text-align:right;white-space:nowrap}
   #print td.d{white-space:nowrap}
@@ -230,7 +231,7 @@ button.group-h.fold{width:100%;text-align:left;font:inherit;font-size:13px;font-
   #print .sum small{white-space:nowrap;font-size:8pt}
   #print .neg{color:#a33a24} #print .pos{color:#16683f}
   #print tr.total td{border-top:1.5px solid #333;border-bottom:0;font-weight:700}
-  #print .foot{margin-top:10pt;color:#888;font-size:8pt}
+  #print .foot{margin-top:6pt;color:#888;font-size:8pt}
 }
 
 /* ================= iPhone-style look (Apple's Human Interface Guidelines) =================
@@ -945,7 +946,7 @@ window.PLANNER_I18N = {
     'Search for something first': 'Κάντε πρώτα μια αναζήτηση', 'Public holiday': 'Αργία', 'Leave · {range}': 'Άδεια · {range}',
 
     // PDF
-    'Nothing to put in the PDF': 'Δεν υπάρχει τίποτα για PDF', '{period} · {n} entries': '{period} · {n} εγγραφές', 'Monthly statement': 'Μηνιαία κατάσταση',
+    'Nothing to put in the PDF': 'Δεν υπάρχει τίποτα για PDF',
     'Calendarium — search results': 'Calendarium — αποτελέσματα αναζήτησης', 'Expenses paid': 'Πληρωμένες δαπάνες', 'pdf|Pending': 'Εκκρεμούν',
     'Balance (income − paid)': 'Υπόλοιπο (έσοδα − πληρωμένα)', 'pdf|Date': 'Ημερομηνία', 'pdf|Description': 'Περιγραφή', 'Inst.': 'Δόση',
     'pdf|Account': 'Λογαριασμός', 'Status': 'Κατάσταση', 'pdf|Amount': 'Ποσό', 'Total (income − all expenses)': 'Σύνολο (έσοδα − όλες οι δαπάνες)',
@@ -1009,7 +1010,7 @@ const store = {
   set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
 };
 // Shown at the bottom of Settings. APP_VERSION is what people see; Android's own version number keeps counting up underneath.
-const APP_VERSION = '1.16', APP_AUTHOR = 'Dimitrios Grigoropoulos', APP_YEAR = 2026;
+const APP_VERSION = '2026.12.07', APP_AUTHOR = 'Dimitrios Grigoropoulos', APP_YEAR = 2026;
 let cfg = store.get('cfg', {cur:'€'});
 // ---------- light / dark ----------
 // Auto follows the phone (asked from Android, which knows its dark-mode setting); Light and Dark are fixed.
@@ -2238,15 +2239,17 @@ function renderAccounts(){
 function makePdf(title, period, list, fileName){
   if(!list.length){ toast(T('Nothing to put in the PDF'), true); return; }
   const tt = totals(list);
+  // the currency goes once in the headings; the amounts are bare numbers
+  const cur = cfg.cur ? ` (${esc(cfg.cur)})` : '', num = n => (n === null || n === undefined || isNaN(n)) ? '' : fmt(n);
   const rows = list.slice().sort(byDateAsc).map(x => {
-    const s = isMoney(x) && typeof x.sum === 'number' ? `<span class="${x.sum < 0 ? 'neg' : 'pos'}">${signed(x.sum)}</span>` : '';
+    const s = isMoney(x) && typeof x.sum === 'number' ? `<span class="${x.sum < 0 ? 'neg' : 'pos'}">${num(x.sum)}</span>` : '';
     const status = T(x.kind === 'reminder' ? (x.paid ? 'status|Done' : 'status|To-do') : x.paid ? (isInc(x) ? 'status|Received' : 'status|Paid') : (isInc(x) ? 'Expected' : 'status|Pending'));
     return `<tr><td class="d">${esc(pdfDate(x.date))}${x.time ? ' ' + esc(x.time) : ''}</td><td>${esc(label(x))}</td><td>${x.inst ? x.inst + (x.of ? '/' + x.of : '') : ''}</td><td>${esc(x.description ? x.account || '' : '')}</td><td>${status}</td><td class="r">${s}</td></tr>`;
   }).join('');
-  $('print').innerHTML = `<h1>${esc(title)}</h1><p class="sub">${esc(T('{period} · {n} entries', {period, n: list.length}))}</p>
-    <div class="sum"><div><small>${T('Income')}</small><b class="pos">${money(tt.income)}</b></div><div><small>${T('Expenses paid')}</small><b class="neg">${money(tt.exp)}</b></div><div><small>${T('pdf|Pending')}</small><b>${money(tt.due)}</b></div><div><small>${T('Balance (income − paid)')}</small><b class="${tone(tt.bal)}">${money(tt.bal)}</b></div></div>
-    <table><thead><tr><th>${T('pdf|Date')}</th><th>${T('pdf|Description')}</th><th>${T('Inst.')}</th><th>${T('pdf|Account')}</th><th>${T('Status')}</th><th class="r">${T('pdf|Amount')}</th></tr></thead>
-    <tbody>${rows}<tr class="total"><td colspan="5">${T('Total (income − all expenses)')}</td><td class="r ${tone(tt.income - tt.exp - tt.due)}">${money(tt.income - tt.exp - tt.due)}</td></tr></tbody></table>
+  $('print').innerHTML = `<h1>${esc(title)}</h1>${period ? `<p class="sub">${esc(period)}</p>` : ''}
+    <div class="sum"><div><small>${T('Income')}</small><b class="pos">${num(tt.income)}</b></div><div><small>${T('Expenses paid')}</small><b class="neg">${num(tt.exp)}</b></div><div><small>${T('pdf|Pending')}</small><b>${num(tt.due)}</b></div><div><small>${T('Balance (income − paid)')}</small><b class="${tone(tt.bal)}">${num(tt.bal)}</b></div></div>
+    <table><thead><tr><th>${T('pdf|Date')}</th><th>${T('pdf|Description')}</th><th>${T('Inst.')}</th><th>${T('pdf|Account')}</th><th>${T('Status')}</th><th class="r">${T('pdf|Amount')}${cur}</th></tr></thead>
+    <tbody>${rows}<tr class="total"><td colspan="5">${T('Total (income − all expenses)')}</td><td class="r ${tone(tt.income - tt.exp - tt.due)}">${num(tt.income - tt.exp - tt.due)}</td></tr></tbody></table>
     <p class="foot">${esc(T('Calendarium · created {d}', {d: new Date().toLocaleString(LOC)}))}</p>`;
   if(window.Android && window.Android.printPdf) window.Android.printPdf(fileName);
   else window.print();
@@ -2545,7 +2548,7 @@ $('calNext').onclick = () => { if(++calM > 11){ calM = 0; calY++; } render(); };
   }, {passive: true});
 })();
 $('calToday').onclick = goToday;
-$('calPdf').onclick = () => makePdf('Calendarium — ' + MONTHS[calM] + ' ' + calY, T('Monthly statement'), calItems(), 'Calendarium ' + monthKey(calY, calM));
+$('calPdf').onclick = () => makePdf('Calendarium — ' + MONTHS[calM] + ' ' + calY, '', calItems(), 'Calendarium ' + monthKey(calY, calM));
 $('searchPdf').onclick = () => {
   if(!searchActive()){ toast(T('Search for something first'), true); return; }
   const bits = [];

@@ -66,7 +66,7 @@ window.PLANNER_I18N = {
     'Search for something first': 'Κάντε πρώτα μια αναζήτηση', 'Public holiday': 'Αργία', 'Leave · {range}': 'Άδεια · {range}',
 
     // PDF
-    'Nothing to put in the PDF': 'Δεν υπάρχει τίποτα για PDF', '{period} · {n} entries': '{period} · {n} εγγραφές', 'Monthly statement': 'Μηνιαία κατάσταση',
+    'Nothing to put in the PDF': 'Δεν υπάρχει τίποτα για PDF',
     'Calendarium — search results': 'Calendarium — αποτελέσματα αναζήτησης', 'Expenses paid': 'Πληρωμένες δαπάνες', 'pdf|Pending': 'Εκκρεμούν',
     'Balance (income − paid)': 'Υπόλοιπο (έσοδα − πληρωμένα)', 'pdf|Date': 'Ημερομηνία', 'pdf|Description': 'Περιγραφή', 'Inst.': 'Δόση',
     'pdf|Account': 'Λογαριασμός', 'Status': 'Κατάσταση', 'pdf|Amount': 'Ποσό', 'Total (income − all expenses)': 'Σύνολο (έσοδα − όλες οι δαπάνες)',
