@@ -2,6 +2,9 @@
 // A key may start with "context|" when the same English word needs different Greek words.
 window.PLANNER_I18N = {
   el: {
+    'Check for updates': 'Έλεγχος ενημερώσεων', 'Open downloads': 'Άνοιγμα λήψεων',
+    'Checking for updates…': 'Έλεγχος ενημερώσεων…', 'Version {version} is available': 'Διατίθεται η έκδοση {version}',
+    'No newer web version': 'Δεν υπάρχει νεότερη έκδοση ιστού', 'Update information unavailable': 'Οι πληροφορίες ενημέρωσης δεν είναι διαθέσιμες',
     // tabs, headers, buttons
     'Calendar': 'Ημερολόγιο', 'To-do': 'Εκκρεμή', 'Search': 'Αναζήτηση', 'Nothing planned today. Enjoy it.': 'Τίποτα για σήμερα. Καλή σου μέρα!', 'Location': 'Τοποθεσία', 'Open in maps': 'Άνοιγμα στους χάρτες', 'Add': 'Προσθήκη', 'More': 'Περισσότερα', 'Search entries of any date, notes and leave.': 'Αναζήτηση σε εγγραφές κάθε ημερομηνίας, σημειώσεις και άδειες.', 'Leave': 'Άδειες',
     'Settings': 'Ρυθμίσεις', 'Today': 'Σήμερα', 'Previous month': 'Προηγούμενος μήνας', 'Next month': 'Επόμενος μήνας',

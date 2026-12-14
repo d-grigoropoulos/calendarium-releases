@@ -6,18 +6,18 @@
 <title>Calendarium</title>
 <style>
 :root{
-  --bg:#f6f3ec; --card:#fffdf8; --ink:#1f2a24; --muted:#6d756f; --line:#e3ddcf;
+  --bg:#f4f5f7; --card:#fcfcfd; --ink:#1f2a24; --muted:#62666b; --line:#d8dade;
   --accent:#1f7a55; --accent-ink:#fff; --accent-soft:#dcefe5;
   --exp:#b4472f; --exp-soft:#f8e2dc; --inc:#1f7a55; --inc-soft:#dcefe5; --acc:#7a5a1f; --acc-soft:#f3e8cf;
   --today:#e9b949;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-/* one font everywhere: Noto Sans SemiCondensed, carried by the app so phone and computer look the same (SIL Open Font License, fonts/LICENSE.txt); its digits are equal-width */
+/* Platform system font; tabular numbers remain available via .num. Historical bundled fonts are retained for compatibility. */
 @font-face{font-family:'Noto Sans';font-weight:400;font-display:swap;src:url(fonts/notosans-sc-400.woff2) format('woff2')}
 @font-face{font-family:'Noto Sans';font-weight:500;font-display:swap;src:url(fonts/notosans-sc-500.woff2) format('woff2')}
 @font-face{font-family:'Noto Sans';font-weight:600;font-display:swap;src:url(fonts/notosans-sc-600.woff2) format('woff2')}
 @font-face{font-family:'Noto Sans';font-weight:700;font-display:swap;src:url(fonts/notosans-sc-700.woff2) format('woff2')}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 'Noto Sans',system-ui,-apple-system,sans-serif}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,sans-serif}
 button,input,select,textarea{font-family:inherit}
 body{padding-bottom:96px}
 button,select{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
@@ -65,7 +65,7 @@ html[lang=el] .tabs button{font-size:13px;letter-spacing:-.1px}
 .section-h{display:flex;align-items:baseline;gap:8px;padding:14px 16px 8px}
 .section-h h3{margin:0;font-size:15px;flex:1}
 .section-h span{font-size:14px;font-weight:700}
-.group-h{padding:9px 16px 6px;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;background:var(--bg);border-top:1px solid var(--line);display:flex;gap:8px}
+.group-h{padding:9px 16px 6px;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.4px;background:var(--bg);border-top:1px solid var(--line);display:flex;gap:8px}
 .group-h:first-child{border-top:0}
 .next-h{padding:12px 16px 4px;font-size:13.5px;font-weight:700;color:var(--ink);display:flex;gap:8px;border-top:1px solid var(--line)}
 .next-h:first-child{border-top:0}
@@ -237,7 +237,7 @@ button.group-h.fold{width:100%;text-align:left;font:inherit;font-size:13px;font-
 /* ================= iPhone-style look (Apple's Human Interface Guidelines) =================
    grouped grey background, white rounded groups, a navigation bar with a large title,
    tabs at the bottom, sheets with Cancel / Save at the top. */
-:root{--bg:#f2f2f7; --card:#fff; --line:#e0e0e5; --sep:#d8d8dd; --muted:#8a8a8f; --ink:#111; --tint:#1f7a55; --red:#d93a2b; --fill:#e3e3e8; --bar:rgba(242,242,247,.86); --tabbar:rgba(249,249,249,.94); --knob:#fff}
+:root{--bg:#f4f5f7; --card:#fcfcfd; --line:#d8dade; --sep:#d8dade; --muted:#62666b; --ink:#111; --tint:#1f7a55; --red:#d93a2b; --fill:#e3e3e8; --bar:rgba(244,245,247,.86); --tabbar:rgba(249,249,249,.94); --knob:#fff}
 html,body{background:var(--bg);font-size:16px}
 body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 .navbar{position:sticky;top:0;z-index:8;height:48px;padding:0 8px;display:flex;align-items:center;gap:4px;background:var(--bar);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:.5px solid transparent;transition:border-color .2s}
@@ -444,10 +444,10 @@ html[data-theme=dark] .save-main{color:#fff}
 .group:not(:has(> :not(.hidden))){display:none}   /* a group whose rows are all hidden */
 .toast{bottom:calc(96px + env(safe-area-inset-bottom));border-radius:12px}
 
-/* dark theme: black background, dark grey groups, as on iPhone */
+/* Canon charcoal/ivory dark reference; semantic accent identities retained. */
 html[data-theme=dark]{color-scheme:dark;
-  --bg:#000; --card:#1c1c1e; --ink:#f2f2f7; --muted:#8e8e93; --line:#38383a; --sep:#38383a; --fill:#2c2c2e;
-  --bar:rgba(0,0,0,.86); --tabbar:rgba(22,22,24,.94);
+  --bg:#181818; --card:#212121; --ink:#e8e5df; --muted:#a6a39e; --line:#363636; --sep:#363636; --fill:#303030;
+  --bar:rgba(24,24,24,.86); --tabbar:rgba(33,33,33,.94);
   --tint:#34c27f; --accent:#34c27f; --accent-ink:#000; --accent-soft:#17382a;
   --exp:#ff6d58; --exp-soft:#3a1e19; --inc:#3dcc85; --inc-soft:#17382a; --red:#ff6d58;
   --acc:#e0b866; --acc-soft:#3a2f17; --lv:#a89cf0; --lv-soft:#2b2640; --today:#e9b949}
@@ -458,7 +458,7 @@ html[data-theme=dark] .check{border-color:#48484a}
 html[data-theme=dark] .check.on svg{color:#000}
 html[data-theme=dark] .tag.pend{color:#e6a700}
 html[data-theme=dark] .sheet-bg{background:rgba(0,0,0,.6)}
-html[data-theme=dark] .toast{background:#2c2c2e;color:#f2f2f7}
+html[data-theme=dark] .toast{background:#303030;color:#e8e5df}
 html[data-theme=dark] .lv-hint,html[data-theme=dark] .lv-total{background:var(--lv-soft);color:var(--lv)}
 html[data-theme=dark] input::placeholder{color:#636366}
 html[data-theme=dark] .about img{filter:brightness(.95)}
@@ -503,8 +503,74 @@ body.no-title .large-title:has(small:empty){display:none}
 .more{display:block;width:100%;text-align:left;padding:10px 16px 14px;color:var(--tint);font-weight:600;font-size:15px}
 #hList .empty{padding:14px 16px 18px;text-align:left;line-height:1.5}
 .month-bar .pill-btn{background:none;border:0;color:var(--tint);font-weight:500;font-size:15px;padding:6px 8px}
+
+/* Desktop presentation only; preserve Android and touch layouts. */
+@media screen and (min-width:800px){
+html.desktop-ui body{max-width:none;margin:0;padding:0 24px 24px 260px;font:13px/1.45 system-ui,-apple-system,sans-serif}
+html.desktop-ui .navbar{height:42px;background:var(--bg);backdrop-filter:none;padding:0;gap:6px}
+html.desktop-ui .navbar .brand,html.desktop-ui #backBtn,html.desktop-ui #settingsBtn,html.desktop-ui #addBtn{display:none!important}
+html.desktop-ui .tabs{inset:0 auto 0 0;width:236px;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:16px 10px;gap:4px;border:0;border-right:1px solid var(--sep);background:var(--card);overflow:auto;backdrop-filter:none}
+html.desktop-ui .tabs button{flex:none;flex-direction:row;justify-content:flex-start;gap:9px;padding:6px 9px;min-height:32px;border-radius:5px;font:500 13px system-ui}
+html.desktop-ui .tabs button.on{background:var(--accent-soft)!important;color:var(--ink)}
+html.desktop-ui .tabs button svg{width:17px;height:17px;flex:none}
+html.desktop-ui .tabs button:not(.desktop-brand){text-align:left;color:var(--ink);font:500 13px/1.35 system-ui,-apple-system,sans-serif;letter-spacing:normal}
+html.desktop-ui .tabs button:not(.desktop-brand)>span{flex:1;min-width:0;margin:0;font:inherit;color:inherit;text-align:left;overflow:hidden;text-overflow:ellipsis}
+html.desktop-ui .tabs button:focus-visible{outline:2px solid var(--tint);outline-offset:-2px}
+html.desktop-ui .tabs .tbadge{left:auto;right:7px;top:50%;transform:translateY(-50%)}
+html.desktop-ui .tabs button:has(.tbadge:not(.hidden))>span{padding-right:25px}
+html.desktop-ui .tabs .desktop-brand{margin-bottom:10px;font-size:17px;font-weight:500;gap:7px;color:var(--ink);align-items:center}
+html.desktop-ui .desktop-brand .brand-text{display:flex;align-items:baseline;gap:6px;min-width:0}
+html.desktop-ui .desktop-brand img{width:28px;height:28px}
+html.desktop-ui .desktop-brand em{font-size:10px;font-style:normal;color:var(--muted);font-weight:400}
+html.desktop-ui .tabs [data-tab=find]{display:none!important}
+html.desktop-ui .tabs [data-tab=more]{display:none!important}
+html.desktop-ui .tabs .desktop-search{display:flex!important;align-items:center;gap:5px;min-height:32px;padding:4px 7px;margin:0 0 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+html.desktop-ui .desktop-search svg{width:16px;height:16px;color:var(--muted);flex:none}
+html.desktop-ui .desktop-search input{min-width:0;width:100%;flex:1;border:0;background:transparent;color:var(--ink);padding:3px 0!important;outline:none}
+html.desktop-ui .desktop-search:focus-within{outline:2px solid var(--tint);outline-offset:1px}
+html.desktop-ui .desktop-search kbd{font:11px system-ui;color:var(--muted);white-space:nowrap}
+html.desktop-ui .desktop-search.on{border-color:var(--tint)}
+html.desktop-ui #v-find .gsearch{display:none}
+html.desktop-ui .tabs button svg{color:var(--tint)}
+html.desktop-ui .large-title h1{font-size:22px;font-weight:600}
+html.desktop-ui main{width:100%;min-width:0;max-width:1200px;margin:0 auto}
+html.desktop-ui .card,html.desktop-ui .group,html.desktop-ui .tile{border-radius:7px}
+html.desktop-ui .item,html.desktop-ui .lv-row{padding:7px 12px;gap:8px}
+html.desktop-ui .grow,html.desktop-ui .frow{min-height:32px;font-size:13px;padding:5px 12px}
+html.desktop-ui .frow label,html.desktop-ui .frow input{font-size:13px!important}
+html.desktop-ui .icon-btn,html.desktop-ui .navbar .icon-btn{width:30px;height:30px;border-radius:5px}
+html.desktop-ui .icon-btn svg{width:17px;height:17px}
+html.desktop-ui .btn,html.desktop-ui .save-bar .act,html.desktop-ui .save-bar .save-main,html.desktop-ui .save-main{flex:0 1 auto;width:auto;min-width:76px;height:auto;min-height:30px;padding:5px 12px;font-size:13px;border-radius:5px}
+html.desktop-ui .save-bar{justify-content:flex-end}
+html.desktop-ui .seg{width:fit-content;max-width:100%;border-radius:5px}
+html.desktop-ui .seg button{flex:0 1 auto;padding:4px 10px;font-size:12px;border-radius:4px}
+html.desktop-ui .grow.wrap{flex-wrap:nowrap}
+html.desktop-ui .seg.mini.full{flex-basis:auto;margin-left:0}
+html.desktop-ui input:not([type=checkbox]),html.desktop-ui select.inp{font-size:13px;padding:5px 8px;border-radius:5px}
+html.desktop-ui .sheet{border-radius:8px!important}
+html.desktop-ui .sheet::before{display:none}
+html.desktop-ui .group-h{text-transform:none;letter-spacing:0}
+html.desktop-ui #v-settings{max-width:760px;margin-left:0}
+html.desktop-ui #v-settings .about img,html.desktop-ui #v-settings .about b{display:none}
+html.desktop-ui #homeBody{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:12px}
+html.desktop-ui #homeBody>.card{margin:0;min-width:0}
+html.desktop-ui #hMonth{min-width:0}
+html.desktop-ui #homeBody .grid{padding:4px 8px 10px}
+html.desktop-ui #homeBody .day{min-height:65px}
+html.desktop-ui .sheet-bg{align-items:center;justify-content:center}
+html.desktop-ui .sheet{width:min(600px,calc(100vw - 48px));max-height:calc(100vh - 48px);overflow:auto}
+
+html.desktop-ui .toast{left:260px;right:24px;max-width:600px;bottom:20px}
+}
+@media screen and (min-width:1040px){
+html.desktop-ui #homeBody{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+html.desktop-ui #hMonth{grid-column:2;grid-row:1 / span 2}
+}
+.desktop-nav-only{display:none!important}
+@media screen and (min-width:800px){html.desktop-ui .tabs .desktop-nav-only{display:flex!important}}
+
 </style>
-<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#F2F2F7"></head>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#F4F5F7"></head>
 <body>
 
 <!-- Navigation bar (stays at the top) and the large title (scrolls away), as on iPhone -->
@@ -754,6 +820,7 @@ body.no-title .large-title:has(small:empty){display:none}
         <button type="button" data-k="income">Income</button>
         <button type="button" data-k="reminder">Reminder</button>
         <button type="button" data-k="note">Note</button>
+        <button type="button" data-k="leave">Leave</button>
       </div>
     </div>
     <div class="group">
@@ -817,6 +884,10 @@ body.no-title .large-title:has(small:empty){display:none}
     <div class="gfoot">Export saves all entries and leave as an Excel file wherever you choose (Downloads, Google Drive, email…). Import reads an Excel file in the same layout, including a leave file on its own.</div>
     <button type="submit" class="hidden">Done</button>
   </form>
+  <div id="updatePanel" class="group hidden">
+    <div class="grow wrap"><span class="gname" id="updateStatus" role="status" aria-live="polite"></span><button type="button" class="act" id="updateCheck">Check for updates</button></div>
+    <div class="grow hidden" id="updateLinkRow"><a id="updateLink" href="https://d-grigoropoulos.github.io/calendarium-releases/" target="_blank" rel="noopener noreferrer">Open downloads</a></div>
+  </div>
   <!-- the app, its version and its maker, at the foot of Settings -->
   <div class="about"><img src="icon96.png" alt=""><b>Calendarium <em id="aboutVer"></em></b><span id="aboutBy"></span></div>
 </main>
@@ -880,7 +951,7 @@ const store = {
   set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
 };
 // Shown at the bottom of Settings. APP_VERSION is what people see; Android's own version number keeps counting up underneath.
-const APP_VERSION = '26.12.1', APP_AUTHOR = 'Dimitrios Grigoropoulos', APP_YEAR = 2026;
+const APP_VERSION = '2.3', APP_AUTHOR = 'Dimitrios Grigoropoulos', APP_YEAR = 2026;
 let cfg = store.get('cfg', {cur:'€'});
 // ---------- light / dark ----------
 // Auto follows the phone (asked from Android, which knows its dark-mode setting); Light and Dark are fixed.
@@ -891,7 +962,7 @@ function phoneIsDark(){
 function applyTheme(){
   const t = cfg.theme || 'auto', dark = t === 'dark' || (t === 'auto' && phoneIsDark());
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  try { if(window.Android && window.Android.setBars) window.Android.setBars(dark ? '#000000' : '#F2F2F7', !dark); } catch(e){}
+  try { if(window.Android && window.Android.setBars) window.Android.setBars(dark ? '#181818' : '#F4F5F7', !dark); } catch(e){}
   document.querySelectorAll('#themeSeg button').forEach(b => b.classList.toggle('on', b.dataset.th === t));
 }
 applyTheme();
@@ -936,7 +1007,7 @@ function translatePage(){
 function setLang(l){
   LANG = l; store.set('lang', l);
   MONTHS = I18N.months[LANG] || I18N.months.en; DOW = I18N.dow[LANG] || I18N.dow.en; LOC = LANG === 'el' ? 'el-GR' : 'en-GB';
-  translatePage(); updateUndo(); $('aboutBy').textContent = T(APP_AUTHOR); render(); syncWidget(); setTitles();
+  translatePage(); updateUndo(); $('aboutBy').textContent = T(APP_AUTHOR); render(); syncWidget(); setTitles(); renderUpdateStatus();
 }
 const iso = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const parseIso = s => { const p = s.split('-').map(Number); return new Date(p[0], p[1]-1, p[2]); };
@@ -2022,9 +2093,10 @@ document.querySelectorAll('.fbar').forEach(b => {
 // the home page's search: entries of any date, notes and leave, as you type
 function renderGlobal(){
   const q = fold($('gq').value.trim());
+  if($('desktopQuery') && $('desktopQuery').value !== $('gq').value) $('desktopQuery').value = $('gq').value;
   $('gqClear').classList.toggle('hidden', !q);
   $('gRes').classList.toggle('hidden', !q); $('findBody').classList.toggle('hidden', !!q);
-  if(tab === 'find' && !q && !renderGlobal.focused){ renderGlobal.focused = true; setTimeout(() => $('gq').focus(), 50); }
+  if(tab === 'find' && !q && !renderGlobal.focused && !desktopActive()){ renderGlobal.focused = true; setTimeout(() => $('gq').focus(), 50); }
   if(!q) return;
   const ents = items.filter(x => entryMatch(x, q)).sort(byDateDesc);
   const nts = notes.filter(n => textMatch(n.text, q)).sort((a, b) => b.id - a.id);
@@ -2291,6 +2363,8 @@ function setTab(t){
   const SECT = ['exp', 'todo', 'leave', 'notes', 'search', 'settings'];
   const base = SECT.includes(t) ? 'more' : t;
   document.querySelectorAll('.tabs button[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === base));
+  document.querySelectorAll('[data-desktop-go]').forEach(b=>b.classList.toggle('on',b.dataset.desktopGo===t));
+  syncDesktopNav();
   setTab.back = t === 'search' && prevTab === 'exp' ? 'exp' : 'more';
   $('backBtn').querySelector('span').textContent = T(setTab.back === 'exp' ? 'Expenses' : 'More');
   ['home','cal','find','more','exp','todo','search','leave','notes','settings'].forEach(v => $('v-' + v).classList.toggle('hidden', v !== t));
@@ -2450,7 +2524,7 @@ $('alBg').onclick = ev => { if(ev.target === $('alBg')) $('alBg').classList.remo
 $('lvCancel').onclick = closeLeave;
 $('lvDel').onclick = deleteLeave;
 $('lvBg').onclick = ev => { if(ev.target === $('lvBg')) closeLeave(); };
-document.querySelectorAll('#fKind button').forEach(b => b.onclick = () => { setKind(b.dataset.k); if(!editing && !paidTouched){ if(b.dataset.k === 'reminder') setCheck('fPaid', false); else autoPaid(); } if(!editing) setTimeout(() => $('fDesc').focus(), 30); });
+document.querySelectorAll('#fKind button').forEach(b => b.onclick = () => { if(b.dataset.k === 'leave'){ const date = $('fDate').value; closeEditor(); openLeave(null); if(date){ $('lvFrom').value = date; $('lvTo').value = date; } return; } setKind(b.dataset.k); if(!editing && !paidTouched){ if(b.dataset.k === 'reminder') setCheck('fPaid', false); else autoPaid(); } if(!editing) setTimeout(() => $('fDesc').focus(), 30); });
 // New entry: an amount on a past/today date means it's already paid; no amount means a to-do reminder.
 let paidTouched = false;
 const autoPaid = () => { if(!editing && !paidTouched) setCheck('fPaid', $('fSum').value.trim() !== '' && $('fDate').value <= today()); };
@@ -2527,8 +2601,118 @@ document.addEventListener('visibilitychange', () => {
   syncWidget();
 });
 
+
+function desktopActive(){
+ return !window.Android && document.documentElement.classList.contains('desktop-ui') && matchMedia('(min-width:800px)').matches;
+}
+function syncDesktopNav(){
+ const nav=document.querySelector('.tabs');
+ const more=nav.querySelector('[data-tab=more]');
+ more.classList.toggle('on', ['more','exp','todo','leave','notes','search','settings'].includes(tab) && !desktopActive());
+ const search=$('desktopQuery');
+ if(search) search.parentNode.classList.toggle('on',tab==='find');
+}
+function desktopNav(){
+ if(window.Android)return;
+ document.documentElement.classList.add('desktop-ui');
+ const nav=document.querySelector('.tabs');
+ const brand=document.createElement('button');brand.type='button';brand.className='desktop-brand desktop-nav-only';
+ const img=document.createElement('img');img.src=$('brandBtn').querySelector('img').src;img.alt='';
+ const name=document.createElement('span');name.textContent='Calendarium';
+ const ver=document.createElement('em');ver.textContent=APP_VERSION;
+ const text=document.createElement('span');text.className='brand-text';text.append(name,ver);
+ brand.append(img,text);brand.onclick=()=>setTab('home');nav.prepend(brand);
+ const find=nav.querySelector('[data-tab=find]');
+ const search=document.createElement('div');search.className='desktop-search desktop-nav-only';
+ const input=document.createElement('input');input.type='search';input.id='desktopQuery';input.placeholder='Search everything';input.setAttribute('aria-label','Search everything');
+ const mac=/Mac|iPhone|iPad/.test(navigator.platform || '');
+ const key=document.createElement('kbd');key.textContent=mac?'⌘F':'Ctrl+F';
+ search.append(find.querySelector('svg').cloneNode(true),input,key);brand.after(search);
+ input.oninput=()=>{ $('gq').value=input.value; if(tab!=='find')setTab('find');else renderGlobal(); };
+ input.addEventListener('keydown',ev=>{
+  if(ev.key==='Enter'){ev.preventDefault();if(tab!=='find')setTab('find');else renderGlobal();}
+ });
+ find.addEventListener('click',()=>{ if(desktopActive())input.focus(); });
+ const add=nav.querySelector('#tabAdd');
+ for(const section of ['todo','exp','leave','notes','search']){
+  const src=document.querySelector('#v-more [data-go="'+section+'"]');
+  const btn=document.createElement('button');btn.type='button';btn.className='desktop-nav-only';btn.dataset.desktopGo=section;
+  btn.append(src.querySelector('svg').cloneNode(true),src.querySelector('.gname').cloneNode(true));
+  btn.onclick=()=>setTab(section);nav.insertBefore(btn,add);
+ }
+ const pdf=$('findPdf');
+ const report=document.createElement('button');report.type='button';report.className='desktop-nav-only';
+ report.append(pdf.querySelector('svg').cloneNode(true),pdf.querySelector('.gname').cloneNode(true));report.onclick=()=>pdf.click();nav.insertBefore(report,add);
+ const settings=document.querySelector('#v-more [data-go=settings]');
+ const settingBtn=document.createElement('button');settingBtn.type='button';settingBtn.className='desktop-nav-only';settingBtn.dataset.desktopGo='settings';
+ settingBtn.append(settings.querySelector('svg').cloneNode(true),settings.querySelector('.gname').cloneNode(true));settingBtn.onclick=()=>setTab('settings');nav.append(settingBtn);
+ document.addEventListener('keydown',ev=>{
+  if(!desktopActive() || document.querySelector('.sheet-bg.open') || ev.altKey || ev.shiftKey || ev.key.toLowerCase()!=='f' || !(mac ? ev.metaKey&&!ev.ctrlKey : ev.ctrlKey&&!ev.metaKey))return;
+  ev.preventDefault();if(tab!=='find')setTab('find');input.focus();input.select();
+ });
+ const mq=matchMedia('(min-width:800px)');
+ mq.addEventListener('change',()=>{
+  syncDesktopNav();
+  if(tab==='find'){
+   if(desktopActive() && document.activeElement===$('gq'))input.focus();
+   else if(!desktopActive() && document.activeElement===input)$('gq').focus();
+  }
+  if(desktopActive() && tab==='more')setTab('home');
+ });
+ syncDesktopNav();
+}
+
+// Published web distribution check. Informational only: never download, install,
+// reload or transmit workbook data. Android requires a separate native adapter.
+const UPDATE_URL = 'https://d-grigoropoulos.github.io/calendarium-releases/web-build.json';
+let updateBusy = false, updateState = '', updateVersion = '';
+function versionParts(v){
+  if(typeof v !== 'string' || !/^(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})$/.test(v)) return null;
+  return v.split('.').map(Number);
+}
+function newerVersion(a,b){
+  const x = versionParts(a), y = versionParts(b);
+  return !!x && !!y && (x[0]>y[0] || (x[0]===y[0] && x[1]>y[1]));
+}
+function renderUpdateStatus(){
+  $('updateStatus').textContent = updateState ? T(updateState, {version:updateVersion}) : '';
+  $('updateLinkRow').classList.toggle('hidden', updateState !== 'Version {version} is available');
+  $('updateCheck').disabled = updateBusy;
+}
+async function checkWebUpdate(manual=false){
+  if(window.Android || updateBusy) return;
+  const previous = store.get('webUpdateCheck', null), now = Date.now();
+  if(!manual && previous && Number.isFinite(previous.at) && previous.at<=now && now-previous.at<6*60*60*1000){
+    if(newerVersion(previous.version,APP_VERSION)){
+      updateState='Version {version} is available'; updateVersion=previous.version; renderUpdateStatus();
+    }
+    return;
+  }
+  updateBusy=true; updateState='Checking for updates…'; updateVersion=''; renderUpdateStatus();
+  const controller = new AbortController();
+  const timer = setTimeout(()=>controller.abort(),6000);
+  try{
+    const response=await fetch(UPDATE_URL,{cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:controller.signal});
+    if(!response.ok) throw Error('HTTP '+response.status);
+    const raw=await response.text();
+    if(raw.length>32768) throw Error('Unexpected metadata size');
+    const info=JSON.parse(raw);
+    if(info.application!=='Calendarium' || info.target!=='Web' || info.channel!=='development' ||
+       !versionParts(info.version) || !info.files || !/^[a-f0-9]{64}$/.test(info.files['Calendarium.html']||'')) throw Error('Unexpected metadata');
+    updateVersion=info.version;
+    store.set('webUpdateCheck',{at:now,version:info.version});
+    updateState=newerVersion(info.version,APP_VERSION)?'Version {version} is available':'No newer web version';
+    if(!manual && newerVersion(info.version,APP_VERSION) && !document.querySelector('.sheet-bg.open')) toast(T(updateState,{version:info.version}));
+  }catch(e){
+    // Offline and unpublished metadata are normal; don't interrupt the app.
+    store.set('webUpdateCheck',{at:now,version:null});
+    updateState='Update information unavailable';
+  }finally{
+    clearTimeout(timer); updateBusy=false; renderUpdateStatus();
+  }
+}
 // ---------- start ----------
-translatePage(); setTitles();
+desktopNav(); translatePage(); setTitles();
 syncWidget();
 if(fileMoved && (items.length || leaves.length)) setTimeout(() => writeFile(false), 800);   // write the spreadsheet in its new place right away
 document.querySelectorAll('#langSeg button').forEach(b => b.onclick = () => setLang(b.dataset.lang));
@@ -2544,6 +2728,7 @@ if(imported){ persist(); setTimeout(() => toast(T('Loaded {n} entries from your 
 render();
 if(!imported && items.length && (!fileState.saved || fileState.error || !store.get('xlsxV2', false))) writeFile(false);
 store.set('xlsxV2', true);
+if(!window.Android){ $('updatePanel').classList.remove('hidden'); $('updateCheck').onclick=()=>checkWebUpdate(true); checkWebUpdate(); }
 })();
 </script>
 <script>if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});</script></body>

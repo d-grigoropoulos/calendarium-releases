@@ -9,12 +9,14 @@ Your entries stay on your computer, in the browser and in the Excel file you cho
 
 `Calendarium.html` is the same app in one file, to run from any folder.
 
+Web version: 2.3
+
 ## Android
 
 **Download:** https://d-grigoropoulos.github.io/calendarium-releases/android/Calendarium.apk
 Open the link on the phone and install it (allow installing from your browser when asked). Updates install over the previous version and keep your entries. Includes a home-screen widget, and saves to `Documents/Calendarium/Calendarium.xlsx`.
 
-Current version: 26.12.1
+Android version: 26.12.1
 
 Built from the private source; not for commercial use.
 
