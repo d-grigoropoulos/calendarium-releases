@@ -149,6 +149,9 @@ button.group-h.fold{width:100%;text-align:left;font:inherit;font-size:13px;font-
 #langSeg button.on{background:var(--accent);color:#fff}
 .toggle{display:flex;align-items:center;gap:10px;margin-top:14px;font-weight:500;color:var(--ink);font-size:15px}
 .toggle small{color:var(--muted);font-weight:400}
+.paid-l{flex:1;min-width:0;display:flex;flex-direction:column;text-align:left}
+#fPaidS{font-size:13px;line-height:1.3}
+#fPaidS:empty{display:none}
 .actions{display:flex;gap:10px;margin-top:20px}
 .btn{flex:1;padding:13px;border-radius:12px;font-weight:700;text-align:center}
 .btn.primary{background:var(--accent);color:var(--accent-ink)}
@@ -425,6 +428,48 @@ html[data-theme=dark] .save-main{color:#fff}
 .sheet .seg button.on{background:var(--card)!important;box-shadow:0 2px 6px rgba(0,0,0,.1);font-weight:600}
 .seg button.on[data-k=expense]{color:var(--exp)!important} .seg button.on[data-k=income]{color:var(--inc)!important} .seg button.on[data-k=reminder]{color:var(--ink)!important} .seg button.on[data-k=note]{color:var(--ink)!important}
 #lvMode button.on{color:var(--lv)!important}
+/* One-level entry types: 3 + 2, no horizontal scrolling or submenu. */
+.entry-kinds{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.entry-kinds button{grid-column:span 2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;min-height:56px;padding:6px 2px;border:1px solid var(--sep);border-radius:8px;background:var(--card);color:var(--muted);font-size:clamp(11px,3.2vw,13px);line-height:1.2;text-align:center;overflow-wrap:anywhere}
+.entry-kinds button:nth-child(n+4){grid-column:span 3}
+.entry-kinds:has(button[data-k=leave].hidden) button{grid-column:span 3}
+.entry-kinds svg{width:20px;height:20px;flex:none}
+.entry-kinds button.on{background:var(--fill);border-color:var(--tint);box-shadow:inset 0 0 0 1px var(--tint);color:var(--ink);font-weight:600}
+.entry-kinds button.on[data-k=expense] svg{color:var(--exp)}
+.entry-kinds button.on[data-k=income] svg{color:var(--inc)}
+.entry-kinds button.on[data-k=leave] svg{color:var(--lv)}
+.entry-kinds button:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
+html.desktop-ui .entry-kinds button{font-size:13px}
+/* Shared menu patterns: direct choices, semantic selection and keyboard focus. */
+.entry-kinds.three button{grid-column:span 2}
+.entry-kinds button.on[data-set=expense] svg{color:var(--exp)}
+.entry-kinds button.on[data-set=income] svg{color:var(--inc)}
+#editForm,#lvForm,#alForm,#syncBg .sheet,#impBg .sheet,#kindBg .sheet{padding-bottom:0}
+#alForm > *{flex-shrink:0}
+.sheet-nav{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr);align-items:center}
+.sheet-nav .nav-text{justify-self:start;max-width:100%;overflow-wrap:anywhere;text-align:left}
+.sheet-nav h2{min-width:0;overflow-wrap:anywhere}
+.sheet-nav .nav-spacer{justify-self:end}
+.save-bar.import-actions{flex-wrap:wrap}
+.save-bar.import-actions button{white-space:normal;height:auto;min-height:44px;padding:8px;overflow-wrap:anywhere}
+.save-bar.import-actions #impCancel{flex:1 0 100%}
+.frow.toggle{width:100%;text-align:left;color:var(--ink)}
+.notify-modes{padding:8px 16px 12px}
+.sheet .notify-modes .seg{margin:0;width:100%}
+.notify-hint{margin:0!important;padding:0 16px 12px}
+#fNotifyL:disabled{opacity:.55;cursor:default}
+.chips button,.seg button{min-width:0;overflow-wrap:anywhere}
+.chips button{min-height:36px}
+#langSeg,#themeSeg{max-width:100%}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--tint);outline-offset:-2px}
+.grow.wrap{align-items:center}
+#v-settings .grow:has(#langSeg){flex-wrap:wrap}
+#v-settings .grow:has(#langSeg) .gname{min-width:0}
+#v-settings .grow:has(#langSeg) #langSeg{margin-left:auto}
+.navbar #addBtn,.navbar #settingsBtn{display:none!important}
+html.desktop-ui .chips button{min-height:30px}
+html.desktop-ui .save-bar.import-actions #impCancel{flex:0 1 auto}
+@media(max-width:360px){.sheet-nav h2{font-size:15px}.sheet-nav .nav-text{font-size:14px}.chips button{font-size:12px}.seg.mini button{padding-inline:6px}}
 .frow{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 16px;position:relative;margin:0!important;font-size:17px}
 .frow + .frow::before{content:'';position:absolute;top:0;left:16px;right:0;border-top:.5px solid var(--sep)}
 .frow label{flex:1;margin:0!important;font-size:17px;font-weight:400;color:var(--ink)}
@@ -470,8 +515,8 @@ html[data-theme=dark] #langSeg button.on,html[data-theme=dark] #themeSeg button.
 /* a discreet top bar: small icon and name on the main pages; a way back inside the sections */
 .brand{gap:9px;padding:0 4px;font-size:19px;font-weight:600;color:var(--ink);letter-spacing:.01em}
 .brand img{width:28px;height:28px}
-.brand span{position:relative;top:1px}   /* sits on the icon's optical centre */
-.brand .brand-ver{font-style:normal;font-size:11.5px;font-weight:400;color:var(--muted);opacity:.8;margin-left:-3px;position:relative;top:5px;font-variant-numeric:tabular-nums;letter-spacing:0}   /* the version, small and quiet */
+.brand .brand-text{display:inline-flex;align-items:baseline;gap:6px;min-width:0;white-space:nowrap} /* common typographic baseline, icon centred independently */
+.brand .brand-ver{font-style:normal;font-size:11.5px;font-weight:400;color:var(--muted);opacity:.8;font-variant-numeric:tabular-nums;letter-spacing:0}
 /* the top bar matches the bottom one: same see-through fill and a hairline, always */
 .navbar{background:var(--bar);border-bottom-color:transparent!important;margin-bottom:4px!important}   /* same colour as the page: no fill, no line */
 .brand.hidden{display:none}
@@ -505,7 +550,7 @@ body.no-title .large-title:has(small:empty){display:none}
 .month-bar .pill-btn{background:none;border:0;color:var(--tint);font-weight:500;font-size:15px;padding:6px 8px}
 
 /* Desktop presentation only; preserve Android and touch layouts. */
-@media screen and (min-width:800px){
+@media screen and (min-width:720px){
 html.desktop-ui body{max-width:none;margin:0;padding:0 24px 24px 260px;font:13px/1.45 system-ui,-apple-system,sans-serif}
 html.desktop-ui .navbar{height:42px;background:var(--bg);backdrop-filter:none;padding:0;gap:6px}
 html.desktop-ui .navbar .brand,html.desktop-ui #backBtn,html.desktop-ui #settingsBtn,html.desktop-ui #addBtn{display:none!important}
@@ -567,7 +612,71 @@ html.desktop-ui #homeBody{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 html.desktop-ui #hMonth{grid-column:2;grid-row:1 / span 2}
 }
 .desktop-nav-only{display:none!important}
-@media screen and (min-width:800px){html.desktop-ui .tabs .desktop-nav-only{display:flex!important}}
+@media screen and (min-width:720px){html.desktop-ui .tabs .desktop-nav-only{display:flex!important}}
+/* One option per line: each choice is a row showing its value; tapping it opens a sheet that lists one option per line.
+   The original controls stay in the page, hidden, and the sheet presses them, so every existing handler, draft and saved value is unchanged. */
+.pick-src,#fNotifyL,#fNotifyModes{display:none!important}
+.pick-host{cursor:pointer}
+.pick-v{flex:0 1 auto;min-width:0;display:flex;align-items:center;gap:6px;color:var(--muted);font-size:17px;text-align:right;overflow-wrap:anywhere}
+.pick-v.empty{color:var(--muted);opacity:.7}
+.pick-v .chev{flex:none}
+.frow.pick-row{width:100%;text-align:left;color:var(--ink);justify-content:space-between;cursor:pointer}
+.frow.pick-row .pick-n{flex:1;min-width:0}
+.frow.pick-row:disabled{opacity:.55;cursor:default}
+.pick-g{margin-top:0}
+.grow.pick-host .gname{flex:1 1 0}
+.grow.pick-host .pick-v{flex:none;margin-left:auto;white-space:nowrap}
+.grow.pick-host #layoutHint{flex-basis:100%;padding-left:41px}
+.grow.pick-host #layoutHint:empty,html.desktop-ui .grow.pick-host #layoutHint{display:none}
+.pick-row.pick-filter{background:var(--card);border-radius:10px;margin-top:8px!important;min-height:44px}
+.pick-row.pick-filter .pick-n,.pick-row.pick-filter .pick-v{font-size:15px}
+#v-search .pick-row.pick-filter{display:flex;width:calc(100% - 32px);box-sizing:border-box;margin:0 16px 12px!important}
+#fKindRow .pick-g{margin-left:0;margin-right:0}
+.filters .pick-sel{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;text-align:left;font:inherit;font-size:16px;padding:11px 12px;border:0;border-radius:10px;background:var(--card);color:var(--ink)}
+html.desktop-ui .filters .pick-sel{font-size:13px;padding:5px 8px;border-radius:5px;min-height:30px}
+#pickList{margin:8px 16px 12px}
+/* Dialog actions (Canon: platform norm): Cancel top left, Save top right, pinned while the form scrolls */
+.sheet-nav{position:sticky;top:-6px;z-index:3;background:var(--bg);padding-top:6px}
+.sheet-nav .nav-save{justify-self:end;text-align:right;font-weight:600}
+/* Cancel and Save never wrap: they keep their full width, the title shares what is left and stays centred */
+.sheet-nav{grid-template-columns:minmax(max-content,1fr) minmax(0,auto) minmax(max-content,1fr)}
+.sheet-nav .nav-text{white-space:nowrap;overflow-wrap:normal}
+.save-bar:not(:has(> :not(.hidden))){display:none}
+html.desktop-ui .pick-v,html.desktop-ui .pick-row .pick-n{font-size:13px}
+html.desktop-ui .sheet-nav .nav-save{font-size:13px}
+/* autofill lines under a text box */
+.ac-opt{width:100%;text-align:left;gap:10px;color:var(--ink);cursor:pointer;min-height:44px!important;background:var(--fill)}
+.ac-opt svg{width:18px;height:18px;flex:none;color:var(--muted)}
+.ac-opt span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ac-opt .ac-x{flex:none;width:36px;height:36px;margin-right:-8px;display:grid;place-items:center;font-size:20px;color:var(--muted);border-radius:50%}
+.ac-opt.sel{outline:2px solid var(--tint);outline-offset:-2px}
+/* Every dialog opens full screen on phones and narrow windows (Canon: forms and dialogs on phones); wide windows keep centred cards */
+@media (max-width:719px){
+  .sheet-bg{align-items:stretch}
+  .sheet{height:100%;max-height:none;border-radius:0!important;padding-top:calc(6px + env(safe-area-inset-top,0px))}
+}
+.pick-opt{width:100%;text-align:left;color:var(--ink);gap:12px;min-height:48px!important;cursor:pointer}
+.pick-opt .pick-l{flex:1;min-width:0;overflow-wrap:anywhere}
+.pick-opt .pick-l small{display:block;font-size:13px;color:var(--muted)}
+.pick-ic{width:24px;height:24px;display:grid;place-items:center;flex:none;color:var(--muted)}
+.pick-ic svg{width:22px;height:22px}
+.pick-opt.on .pick-ic{color:var(--tint)}
+.pick-opt.on .pick-ic.k-expense{color:var(--exp)} .pick-opt.on .pick-ic.k-income{color:var(--inc)} .pick-opt.on .pick-ic.k-leave{color:var(--lv)}
+.pick-rad,#kindBg .entry-kinds button::after{width:22px;height:22px;flex:none;border-radius:50%;border:1.8px solid var(--muted);box-sizing:border-box;display:grid;place-items:center}
+.pick-opt.on .pick-rad,#kindBg .entry-kinds button.on::after{border:7px solid var(--tint)}
+.pick-opt.pick-new{color:var(--tint)}
+.pick-opt.pick-new .pick-rad{display:none}
+#pickNewG{margin:8px 16px 0}
+#pickNewG .frow input{flex:1;text-align:left}
+#pickNewOk{color:var(--tint);font-weight:600;font-size:17px;padding:8px 0 8px 12px;flex:none}
+/* Change type: the same one-per-line list inside its existing sheet */
+#kindBg .entry-kinds{display:block;background:var(--card);border-radius:12px;margin:0 16px 12px;overflow:hidden}
+#kindBg .entry-kinds button{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;width:100%;min-height:48px;padding:0 16px;border:0;border-radius:0;background:transparent;box-shadow:none;font-size:17px;font-weight:400;color:var(--ink);position:relative}
+#kindBg .entry-kinds button + button{border-top:.5px solid var(--sep)}
+#kindBg .entry-kinds button::after{content:'';margin-left:auto}
+#kindBg .entry-kinds button .entry-kind-label{flex:1;text-align:left}
+#kindBg .entry-kinds button svg{color:var(--muted)}
+#kindBg #kindFor{padding:0 16px}
 
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#F4F5F7"></head>
@@ -576,7 +685,7 @@ html.desktop-ui #hMonth{grid-column:2;grid-row:1 / span 2}
 <!-- Navigation bar (stays at the top) and the large title (scrolls away), as on iPhone -->
 <header class="navbar">
   <!-- the app's icon and name: always here, and a tap brings you back to the home page -->
-  <button type="button" class="brand" id="brandBtn" aria-label="Home"><img src="icon96.png" alt=""><span>Calendarium</span><em class="brand-ver" id="brandVer"></em></button>
+  <button type="button" class="brand" id="brandBtn" aria-label="Home"><img src="icon96.png" alt=""><span class="brand-text"><span>Calendarium</span><em class="brand-ver" id="brandVer"></em></span></button>
   <!-- on every other page the logo gives way to a way back -->
   <button type="button" class="back-btn hidden" id="backBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>Home</span></button>
   <button type="button" class="hidden" id="navToday"></button><span class="hidden" id="navTitle"></span>
@@ -589,7 +698,7 @@ html.desktop-ui #hMonth{grid-column:2;grid-row:1 / span 2}
 <div class="large-title"><h1 id="bigTitle">Calendarium</h1><small id="syncInfo"></small></div>
 
 <!-- the tab bar, as on the iPhone: the five sections, always one tap away -->
-<nav class="tabs">
+<nav class="tabs" aria-label="Navigation">
   <button data-tab="home" class="on"><i class="tbadge hidden"></i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg><span>Calendar</span></button>
   <button data-tab="find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>Search</span></button>
   <button type="button" class="tadd" id="tabAdd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Add</span></button>
@@ -725,10 +834,11 @@ html.desktop-ui #hMonth{grid-column:2;grid-row:1 / span 2}
     <div class="section-h"><h3>Accounts</h3><span style="font-size:12px;font-weight:600;color:var(--muted)">Balance</span></div>
     <div id="accList"></div>
   </div>
-  <div class="search-box">
+  <div class="fsearch gsearch">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-    <input type="search" id="q" placeholder="Description, account, amount…" autocomplete="off">
-    <button class="pill-btn hidden" id="searchPdf">PDF</button>
+    <input type="search" id="q" placeholder="Description, account, amount…" aria-label="Description, account, amount…" autocomplete="off">
+    <button type="button" class="fclear hidden" id="qClear" aria-label="Clear">✕</button>
+    <button type="button" class="pill-btn hidden" id="searchPdf">PDF</button>
   </div>
   <div class="chips" id="searchChips">
     <button data-f="all" class="on">All</button>
@@ -778,14 +888,14 @@ html.desktop-ui #hMonth{grid-column:2;grid-row:1 / span 2}
     <p class="hint" id="alHint" style="margin:-6px 0 8px"></p>
     <div id="alRows"></div>
     <div class="al-row al-new"><input type="text" id="alNewType" placeholder="Add a type"><input type="text" inputmode="decimal" id="alNewDays" placeholder="days"></div>
-    <div class="sheet-nav top"><button type="button" class="nav-text" id="alCancel">Cancel</button><h2>Annual allowance</h2><button type="submit" class="nav-text strong">Save</button></div>
+    <div class="sheet-nav top"><button type="button" class="nav-text" id="alCancel">Cancel</button><h2>Annual allowance</h2><button type="submit" class="nav-text nav-save">Save</button></div>
   </form>
 </div>
 
 <!-- Leave editor -->
 <div class="sheet-bg" id="lvBg">
   <form class="sheet" id="lvForm" autocomplete="off">
-    <div class="seg" id="lvMode">
+    <div class="seg" id="lvMode" role="group" aria-label="Type">
       <button type="button" data-m="take" class="on">Take leave</button>
       <button type="button" data-m="grant">Add days</button>
     </div>
@@ -805,22 +915,22 @@ html.desktop-ui #hMonth{grid-column:2;grid-row:1 / span 2}
       <div class="frow"><label for="lvDays">Days</label><input type="text" inputmode="decimal" id="lvDays" placeholder="e.g. 25"></div>
     </div>
     <div class="lv-calc" id="lvCalc"></div>
-    <div class="sheet-nav top"><button type="button" class="nav-text" id="lvCancel">Cancel</button><h2 id="lvTitle">Leave</h2><span class="nav-text nav-spacer" aria-hidden="true">Cancel</span></div>
-    <div class="save-bar"><button type="button" class="act red hidden" id="lvDel">Delete</button><button type="submit" class="save-main">Save</button></div>
+    <div class="sheet-nav top"><button type="button" class="nav-text" id="lvCancel">Cancel</button><h2 id="lvTitle">Leave</h2><button type="submit" class="nav-text nav-save" id="lvSave">Save</button></div>
+    <div class="save-bar"><button type="button" class="act red hidden" id="lvDel">Delete</button></div>
   </form>
 </div>
 
 <!-- Entry editor -->
 <div class="sheet-bg" id="editBg">
   <form class="sheet" id="editForm" autocomplete="off">
-    <div class="sheet-nav"><button type="button" class="nav-text" id="cancelBtn">Cancel</button><h2 id="editTitle">New entry</h2><span class="nav-text nav-spacer" aria-hidden="true">Cancel</span></div>
+    <div class="sheet-nav"><button type="button" class="nav-text" id="cancelBtn">Cancel</button><h2 id="editTitle">New entry</h2><button type="submit" class="nav-text nav-save" id="saveBtn">Save</button></div>
     <div id="fKindRow">
-      <div class="seg" id="fKind">
-        <button type="button" data-k="expense">Expense</button>
-        <button type="button" data-k="income">Income</button>
-        <button type="button" data-k="reminder">Reminder</button>
-        <button type="button" data-k="note">Note</button>
-        <button type="button" data-k="leave">Leave</button>
+      <div class="entry-kinds" id="fKind" role="group" aria-label="Type">
+        <button type="button" data-k="expense" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 19 19 5M8 5h11v11"/></svg><span class="entry-kind-label">Expense</span></button>
+        <button type="button" data-k="income" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 5 5 19M5 8v11h11"/></svg><span class="entry-kind-label">Income</span></button>
+        <button type="button" data-k="reminder" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span class="entry-kind-label">Reminder</span></button>
+        <button type="button" data-k="note" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span class="entry-kind-label">Note</span></button>
+        <button type="button" data-k="leave" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18m-12 5 2 2 4-4"/></svg><span class="entry-kind-label">Leave</span></button>
       </div>
     </div>
     <div class="group">
@@ -836,13 +946,23 @@ html.desktop-ui #hMonth{grid-column:2;grid-row:1 / span 2}
       <div class="frow money-f"><label for="fInst">Installment no.</label><input type="text" inputmode="numeric" id="fInst" placeholder="e.g. 2"></div>
       <div class="frow money-f"><label for="fOf">Total installments</label><input type="text" inputmode="numeric" id="fOf" placeholder="e.g. 12"></div>
     </div>
+    <div class="group rem-f hidden" id="fNotifyGroup">
+      <button type="button" class="frow toggle" id="fNotifyL" role="switch" aria-checked="false" aria-labelledby="fNotifyT"><span id="fNotifyT">Notification</span><span class="check" id="fNotifyCheck" aria-hidden="true"></span></button>
+      <div id="fNotifyModes" class="notify-modes hidden">
+        <div class="seg" id="fNotifySeg" role="group" aria-label="Notification sound">
+          <button type="button" data-alert="sound" aria-pressed="false">With sound</button>
+          <button type="button" data-alert="silent" aria-pressed="false">Silent</button>
+        </div>
+      </div>
+      <p class="hint notify-hint hidden" id="fNotifyHint">Set a time to enable notifications.</p>
+    </div>
     <datalist id="accOptions"></datalist>
     <div class="group">
-      <label class="frow toggle" id="fPaidL"><span id="fPaidT">Paid</span><span class="check" id="fPaid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg></span></label>
+      <button type="button" class="frow toggle" id="fPaidL" role="switch" aria-checked="false" aria-labelledby="fPaidT" aria-describedby="fPaidS"><span class="paid-l"><span id="fPaidT">Paid</span><small id="fPaidS"></small></span><span class="check" id="fPaid"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg></span></button>
     </div>
     <!-- Save stays at the bottom, within reach of the thumb, and rides above the keyboard -->
     <!-- one row: Delete farthest from the thumb (and it still asks first), Save where the thumb rests -->
-    <div class="save-bar"><button type="button" class="act red hidden" id="delBtn">Delete</button><button type="button" class="act hidden" id="dupBtn">Duplicate</button><button type="submit" class="save-main" id="saveBtn">Save</button></div>
+    <div class="save-bar"><button type="button" class="act red hidden" id="delBtn">Delete</button><button type="button" class="act hidden" id="dupBtn">Duplicate</button></div>
   </form>
 </div>
 
@@ -853,28 +973,48 @@ html.desktop-ui #hMonth{grid-column:2;grid-row:1 / span 2}
     <div class="glabel">General</div>
     <div class="group">
       <div class="grow"><span class="gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span><span class="gname">Language</span>
-        <div class="seg mini" id="langSeg"><button type="button" data-lang="el">Ελληνικά</button><button type="button" data-lang="en">English</button></div></div>
+        <div class="seg mini" id="langSeg" role="group" aria-label="Language"><button type="button" data-lang="el">Ελληνικά</button><button type="button" data-lang="en">English</button></div></div>
       <div class="grow wrap"><span class="gic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 1 0 0 18z"/><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span><span class="gname">Appearance</span>
-        <div class="seg mini full" id="themeSeg"><button type="button" data-th="auto">Auto</button><button type="button" data-th="light">Light</button><button type="button" data-th="dark">Dark</button></div></div>
+        <div class="seg mini full" id="themeSeg" role="group" aria-label="Appearance"><button type="button" data-th="auto">Auto</button><button type="button" data-th="light">Light</button><button type="button" data-th="dark">Dark</button></div></div>
+      <div class="grow wrap not-and"><span class="gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M9 4.5v15"/></svg></span><span class="gname">Layout</span><div class="seg mini full" id="layoutSeg" role="group" aria-label="Layout"><button type="button" data-layout="auto">Auto</button><button type="button" data-layout="desktop">Desktop</button><button type="button" data-layout="mobile">Mobile</button></div><span class="gsub" id="layoutHint"></span></div>
       <div class="grow"><span class="gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M17 6.5A7 7 0 1 0 17 17.5M4 10h9M4 14h9"/></svg></span><label class="gname" for="sCur">Currency symbol</label>
         <input type="text" id="sCur" class="gval" maxlength="4" placeholder="€"></div>
     </div>
+    <div class="glabel and-only">Notifications</div>
+    <div class="group and-only">
+      <button type="button" class="grow gbtn" id="notifySettings"><span class="gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span><span class="gname">Notification settings</span><span class="chev">›</span></button>
+    </div>
+    <div class="gfoot and-only">Choose notification mode in each timed reminder. Android settings control the sound and notification permissions.</div>
     <div class="glabel">Storage</div>
     <div class="group">
-      <div class="grow"><span class="gic and-only"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span><span class="gic not-and"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16.5V20"/></svg></span><span class="gname"><span class="and-only">On this phone</span><span class="not-and">On this computer</span><span id="fileInfo" class="gsub"></span></span><span class="gwhen" id="fileWhen"></span></div>
+      <div class="grow"><span class="gic and-only"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg></span><span class="gic not-and"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16.5V20"/></svg></span><span class="gname"><span class="and-only">On this phone</span><span class="not-and">Primary Excel file</span><span id="fileInfo" class="gsub"></span></span><span class="gwhen" id="fileWhen"></span></div>
       <div class="grow hidden and-only" id="cloudRow"><span class="gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 9.4 4.3 4.3 0 0 0 7 18z"/></svg></span><span class="gname"><span id="cloudProv"></span><span id="cloudName" class="gsub"></span></span><span class="gwhen" id="cloudWhen"></span></div>
       <button type="button" class="grow gbtn and-desk" id="saveNow"><span class="gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="gname">Save it now</span></button>
       <button type="button" class="grow gbtn desk-only hidden" id="deskAllow"><span class="gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg></span><span class="gname">Allow access to the file</span><span class="chev">›</span></button>
+      <button type="button" class="grow gbtn desk-only hidden" id="deskFolder"><span class="gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/><path d="M12 11v5M9.5 13.5h5"/></svg></span><span class="gname" id="deskFolderT">Choose Calendarium folder</span><span class="chev">›</span></button>
       <button type="button" class="grow gbtn desk-only" id="deskOpen"><span class="gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg></span><span class="gname" id="deskOpenT">Open an existing file</span><span class="chev">›</span></button>
       <button type="button" class="grow gbtn desk-only" id="deskNew"><span class="gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h8l4 4V20a.5.5 0 0 1-.5.5h-11A.5.5 0 0 1 6 20z"/><path d="M12 10.5v6M9 13.5h6"/></svg></span><span class="gname">New file</span><span class="chev">›</span></button>
       <button type="button" class="grow gbtn desk-only hidden" id="deskUnlink"><span class="gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></span><span class="gname red">Disconnect the file</span></button>
       <button type="button" class="grow gbtn and-only" id="cloudPick"><span class="gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 9.4 4.3 4.3 0 0 0 7 18z"/></svg></span><span class="gname" id="cloudPickT">Choose cloud location</span><span class="chev">›</span></button>
       <button type="button" class="grow gbtn hidden and-only" id="cloudStop"><span class="gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></span><span class="gname red">Stop cloud copy</span></button>
     </div>
-    <div class="gfoot desk-only">Choose the file this computer saves to. To bring in the phone's entries, import its cloud backup (Import, below). Changes made here don't reach the phone.</div>
+    <div class="group desk-only">
+      <div class="grow"><span class="gname">Separate backup file<span id="deskBackupInfo" class="gsub"></span></span><span class="gwhen" id="deskBackupWhen"></span></div>
+      <button type="button" id="deskBackupNew" class="grow gbtn"><span class="gname">Choose new backup file</span><span class="chev">›</span></button>
+      <button type="button" id="deskBackupAllow" class="grow gbtn hidden"><span class="gname">Allow backup access</span></button>
+      <button type="button" id="deskBackupSave" class="grow gbtn hidden"><span class="gname">Save backup now</span></button>
+      <button type="button" id="deskBackupStop" class="grow gbtn hidden"><span class="gname red">Disconnect backup</span></button>
+      <button type="button" id="deskCheckNow" class="grow gbtn"><span class="gname">Check files</span></button>
+    </div>
+    <div class="gfoot desk-only">Choose two different files, for example a local spreadsheet and a backup in a cloud-synchronized folder. Writing a file does not confirm cloud synchronization. Changed or unreadable files are never automatically overwritten.</div>
     <div class="gfoot and-only">Every change is saved to both. The cloud copy is uploaded as soon as there is a connection. You can choose any service your phone offers: Google Drive, Dropbox, OneDrive…</div>
     <div class="gfoot and-only">Kept up to date after every change, in the same layout as your own sheet (Ημερομηνία, Κατηγορία, Λογαριασμός, Περιγραφή, Δόση, Δόσεις, Ποσό, plus Ώρα for the time). Edits made in the file are not read back into the app.</div>
-    <div class="gfoot not-and">Kept up to date after every change, in the same layout as your own sheet (Ημερομηνία, Κατηγορία, Λογαριασμός, Περιγραφή, Δόση, Δόσεις, Ποσό, plus Ώρα for the time). When the shared file is newer than what the app has (saved by another device), the app offers to load it.</div>
+    <div class="gfoot not-and">Browser data can be cleared. Keep an external Excel copy. If direct saving is unavailable, export a copy and verify that it was downloaded.</div>
+    <div class="glabel">Suggestions</div>
+    <div class="group">
+      <button type="button" class="grow gbtn" id="clearSuggest"><span class="gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><span class="gname">Clear suggestions</span></button>
+    </div>
+    <div class="gfoot">Text boxes suggest your earlier entries, most used first. Clearing them keeps every entry; new values are suggested again once saved.</div>
     <div class="glabel">Copies</div>
     <div class="group">
       <button type="button" class="grow gbtn" id="exportBtn"><span class="gic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 14v5h14v-5"/></svg></span><span class="gname">Export</span><span class="chev">›</span></button>
@@ -886,7 +1026,7 @@ html.desktop-ui #hMonth{grid-column:2;grid-row:1 / span 2}
   </form>
   <div id="updatePanel" class="group hidden">
     <div class="grow wrap"><span class="gname" id="updateStatus" role="status" aria-live="polite"></span><button type="button" class="act" id="updateCheck">Check for updates</button></div>
-    <div class="grow hidden" id="updateLinkRow"><a id="updateLink" href="https://d-grigoropoulos.github.io/calendarium-releases/" target="_blank" rel="noopener noreferrer">Open downloads</a></div>
+    <div class="grow hidden" id="updateLinkRow"><a id="updateLink" target="_blank" rel="noopener noreferrer">View release</a></div>
   </div>
   <!-- the app, its version and its maker, at the foot of Settings -->
   <div class="about"><img src="icon96.png" alt=""><b>Calendarium <em id="aboutVer"></em></b><span id="aboutBy"></span></div>
@@ -897,8 +1037,8 @@ html.desktop-ui #hMonth{grid-column:2;grid-row:1 / span 2}
   <div class="sheet">
     <h2>The file has changed</h2>
     <p class="hint" id="syncTxt" style="margin:8px 0 14px;text-align:center"></p>
-    <div class="save-bar"><button type="button" class="act" id="syncKeep">Keep this</button><button type="button" class="save-main" id="syncLoad">Load the file</button></div>
     <p class="gfoot" style="text-align:center;margin-top:-4px">Loading replaces what the app has; Settings → Undo last import brings it back.</p>
+    <div class="save-bar"><button type="button" class="act" id="syncKeep">Keep this</button><button type="button" class="save-main" id="syncLoad">Load the file</button></div>
   </div>
 </div>
 
@@ -914,10 +1054,10 @@ html.desktop-ui #hMonth{grid-column:2;grid-row:1 / span 2}
     </div>
     <p class="lv-calc hidden" id="impLeave" style="margin:0 0 10px"></p>
     <p class="hint" id="impInfo" style="margin-top:0"></p>
-    <div class="imp-choice">
-      <button type="button" class="btn primary" id="impReplace"></button>
-      <button type="button" class="btn ghost" id="impAdd"></button>
-      <button type="button" class="btn ghost" id="impCancel">Cancel</button>
+    <div class="save-bar import-actions">
+      <button type="button" class="act red" id="impReplace"></button>
+      <button type="button" class="save-main" id="impAdd"></button>
+      <button type="button" class="act" id="impCancel">Cancel</button>
     </div>
   </div>
 </div>
@@ -925,14 +1065,22 @@ html.desktop-ui #hMonth{grid-column:2;grid-row:1 / span 2}
 <!-- Change type -->
 <div class="sheet-bg" id="kindBg">
   <div class="sheet">
-    <h2>Change type</h2>
+    <div class="sheet-nav top"><button type="button" class="nav-text" id="kindCancel">Cancel</button><h2>Change type</h2><span class="nav-text nav-spacer" aria-hidden="true">Cancel</span></div>
     <p class="hint" id="kindFor" style="margin:-6px 0 12px"></p>
-    <div class="kind-list">
-      <button type="button" data-set="expense" class="k-expense">Expense</button>
-      <button type="button" data-set="income" class="k-income">Income</button>
-      <button type="button" data-set="reminder" class="k-reminder">Reminder</button>
+    <div class="entry-kinds three" role="group" aria-label="Type">
+      <button type="button" data-set="expense" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 19 19 5M8 5h11v11"/></svg><span class="entry-kind-label">Expense</span></button>
+      <button type="button" data-set="income" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 5 5 19M5 8v11h11"/></svg><span class="entry-kind-label">Income</span></button>
+      <button type="button" data-set="reminder" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span class="entry-kind-label">Reminder</span></button>
     </div>
-    <div class="actions"><button type="button" class="btn ghost" id="kindCancel">Cancel</button></div>
+  </div>
+</div>
+
+<!-- One option per line: shared sheet for every choice -->
+<div class="sheet-bg" id="pickBg">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pickTitle">
+    <div class="sheet-nav"><button type="button" class="nav-text" id="pickCancel">Cancel</button><h2 id="pickTitle"></h2><span class="nav-text nav-spacer" aria-hidden="true">Cancel</span></div>
+    <div class="group hidden" id="pickNewG"><div class="frow"><input type="text" id="pickNew" aria-label="Name" autocomplete="off"><button type="button" id="pickNewOk">Add</button></div></div>
+    <div class="group" id="pickList" role="radiogroup" aria-labelledby="pickTitle"></div>
   </div>
 </div>
 
@@ -951,7 +1099,7 @@ const store = {
   set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
 };
 // Shown at the bottom of Settings. APP_VERSION is what people see; Android's own version number keeps counting up underneath.
-const APP_VERSION = '2.3', APP_AUTHOR = 'Dimitrios Grigoropoulos', APP_YEAR = 2026;
+const APP_VERSION = '2.14', APP_AUTHOR = 'Dimitrios Grigoropoulos', APP_YEAR = 2026;
 let cfg = store.get('cfg', {cur:'€'});
 // ---------- light / dark ----------
 // Auto follows the phone (asked from Android, which knows its dark-mode setting); Light and Dark are fixed.
@@ -959,11 +1107,18 @@ function phoneIsDark(){
   try { if(window.Android && window.Android.isNight) return !!window.Android.isNight(); } catch(e){}
   return !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
 }
+function selectButton(b,on){ b.classList.toggle('on',on); b.setAttribute('aria-pressed',String(!!on)); }
+function syncSelectionStates(){
+  document.querySelectorAll('.chips button,.seg button,.entry-kinds button').forEach(b=>b.setAttribute('aria-pressed',String(b.classList.contains('on'))));
+  document.querySelectorAll('.tabs button[data-tab],.tabs button[data-desktop-go]').forEach(b=>{
+    if(b.classList.contains('on'))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+  });
+}
 function applyTheme(){
   const t = cfg.theme || 'auto', dark = t === 'dark' || (t === 'auto' && phoneIsDark());
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   try { if(window.Android && window.Android.setBars) window.Android.setBars(dark ? '#181818' : '#F4F5F7', !dark); } catch(e){}
-  document.querySelectorAll('#themeSeg button').forEach(b => b.classList.toggle('on', b.dataset.th === t));
+  document.querySelectorAll('#themeSeg button').forEach(b => selectButton(b, b.dataset.th === t));
 }
 applyTheme();
 let items = store.get('items', []);
@@ -1000,14 +1155,17 @@ function translatePage(){
     const k = '__en_' + a, key = el[k] || el.getAttribute(a);
     if(el[k] || (I18N.el && I18N.el[key])){ el[k] = key; el.setAttribute(a, T(key)); }
   }));
-  document.querySelectorAll('[data-k],[data-set]').forEach(b => { b.textContent = KLABEL()[b.dataset.k || b.dataset.set]; });
-  document.querySelectorAll('#langSeg button').forEach(b => b.classList.toggle('on', b.dataset.lang === LANG));
+  document.querySelectorAll('[data-k],[data-set]').forEach(b => {
+    const k = b.dataset.k || b.dataset.set, label = b.querySelector('.entry-kind-label') || b;
+    label.textContent = k === 'leave' ? T('title|Leave') : KLABEL()[k];
+  });
+  document.querySelectorAll('#langSeg button').forEach(b => selectButton(b, b.dataset.lang === LANG));
   document.documentElement.lang = LANG;
 }
 function setLang(l){
   LANG = l; store.set('lang', l);
   MONTHS = I18N.months[LANG] || I18N.months.en; DOW = I18N.dow[LANG] || I18N.dow.en; LOC = LANG === 'el' ? 'el-GR' : 'en-GB';
-  translatePage(); updateUndo(); $('aboutBy').textContent = T(APP_AUTHOR); render(); syncWidget(); setTitles(); renderUpdateStatus();
+  translatePage(); applyDesktopLayout(); updateUndo(); $('aboutBy').textContent = T(APP_AUTHOR); render(); syncWidget(); setTitles(); renderUpdateStatus();
 }
 const iso = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const parseIso = s => { const p = s.split('-').map(Number); return new Date(p[0], p[1]-1, p[2]); };
@@ -1026,6 +1184,13 @@ const isMoney = x => x.kind !== 'reminder' && x.kind !== 'note';
 const isInc = x => x.kind === 'income';
 const label = x => x.description || x.account || '(no description)';
 const KLABEL = () => ({expense: T('kind|Expense'), income: T('kind|Income'), reminder: T('kind|Reminder'), note: T('kind|Note')});
+// Missing mode preserves the 2.7 timed-reminder default for legacy data.
+function alertMode(value){
+  const v=fold(value == null ? '' : value).trim();
+  if(!v || ['sound','with sound','με ηχο'].includes(v))return 'sound';
+  if(['silent','αθορυβη'].includes(v))return 'silent';
+  return 'off';
+}
 function toast(msg, err){
   const t = $('toast'); t.textContent = msg; t.className = 'toast show' + (err ? ' err' : '');
   clearTimeout(toast._t); toast._t = setTimeout(() => t.className = 'toast', err ? 4200 : 2200);
@@ -1127,10 +1292,10 @@ function category(x){
 function buildXlsx(){
   const NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
   const rows = items.slice().sort(byDateAsc);
-  const COLS = 'ABCDEFGHI';
+  const COLS = 'ABCDEFGHIJ';
   const str = (ref, v, s) => `<c r="${ref}" t="inlineStr"${s ? ` s="${s}"` : ''}><is><t xml:space="preserve">${xmlEsc(v)}</t></is></c>`;
   const num = (ref, v, s) => `<c r="${ref}"${s ? ` s="${s}"` : ''}><v>${v}</v></c>`;
-  const head = ['Ημερομηνία','Κατηγορία','Λογαριασμός','Περιγραφή','Δόση','Δόσεις','Ποσό','Ώρα','Τοποθεσία'];
+  const head = ['Ημερομηνία','Κατηγορία','Λογαριασμός','Περιγραφή','Δόση','Δόσεις','Ποσό','Ώρα','Τοποθεσία','Ειδοποίηση'];
   let data = `<row r="1">${head.map((h, i) => str(COLS[i] + '1', h, 1)).join('')}</row>`;
   rows.forEach((x, i) => {
     const r = i + 2, p = x.date.split('-').map(Number);
@@ -1143,9 +1308,10 @@ function buildXlsx(){
     if(isMoney(x) && typeof x.sum === 'number' && !isNaN(x.sum)) c += num('G'+r, x.sum, 2);
     if(x.time) c += str('H'+r, x.time);
     if(x.place) c += str('I'+r, x.place);
+    if(x.kind==='reminder') c += str('J'+r, {sound:'Με ήχο',silent:'Αθόρυβη',off:'Χωρίς ειδοποίηση'}[alertMode(x.alert)]);
     data += `<row r="${r}">${c}</row>`;
   });
-  const widths = [12,16,24,40,7,7,12,8,30];
+  const widths = [12,16,24,40,7,7,12,8,30,22];
   // second sheet: leave, in the same layout as the leave file (Υπόλοιπο = running balance of that type)
   const lvRows = leaves.slice().sort((a, b) => a.date.localeCompare(b.date) || (b.days > 0) - (a.days > 0) || a.id - b.id);
   const run = {}; let lvData = `<row r="1">${['Ημερομηνία','Περίοδος','Υπόλοιπο','Περιγραφή','Ημέρες'].map((h, i) => str('ABCDE'[i] + '1', h, 1)).join('')}</row>`;
@@ -1158,10 +1324,10 @@ function buildXlsx(){
   const files = [
     {name:'[Content_Types].xml', text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet3.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'},
     {name:'_rels/.rels', text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
-    {name:'xl/workbook.xml', text:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="${NS}" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Δαπάνες" sheetId="1" r:id="rId1"/><sheet name="Άδειες" sheetId="2" r:id="rId3"/><sheet name="Σημειώσεις" sheetId="3" r:id="rId4"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'Δαπάνες'!$A$1:$H$${rows.length + 1}</definedName></definedNames></workbook>`},
+    {name:'xl/workbook.xml', text:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="${NS}" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Δαπάνες" sheetId="1" r:id="rId1"/><sheet name="Άδειες" sheetId="2" r:id="rId3"/><sheet name="Σημειώσεις" sheetId="3" r:id="rId4"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'Δαπάνες'!$A$1:$J$${rows.length + 1}</definedName></definedNames></workbook>`},
     {name:'xl/_rels/workbook.xml.rels', text:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet3.xml"/></Relationships>'},
     {name:'xl/styles.xml', text:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="${NS}"><numFmts count="2"><numFmt numFmtId="165" formatCode="#,##0.00"/><numFmt numFmtId="166" formatCode="dd/mm/yyyy"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="166" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`},
-    {name:'xl/worksheets/sheet1.xml', text:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="${NS}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w, i) => `<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${data}</sheetData><autoFilter ref="A1:I${rows.length + 1}"/></worksheet>`}
+    {name:'xl/worksheets/sheet1.xml', text:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="${NS}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w, i) => `<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${data}</sheetData><autoFilter ref="A1:J${rows.length + 1}"/></worksheet>`}
   ];
   // third sheet: notes (no date; the day it was written, for reference)
   let ntData = `<row r="1">${['Σημείωση','Κατάσταση','Γράφτηκε'].map((h, i) => str('ABC'[i] + '1', h, 1)).join('')}</row>`;
@@ -1178,7 +1344,7 @@ window.__buildXlsx = buildXlsx;
 
 // If Calendarium.xlsx belongs to an earlier install, Android won't let us overwrite it: fall back to Calendarium-2.xlsx etc.
 function writeFile(showToast){
-  if(DESK){ deskWrite(showToast); return true; }
+  if(DESK){ return deskWrite(showToast); }
   if(!window.Android || !window.Android.saveFile){ updateFileInfo(); return false; }
   const b64 = toBase64(buildXlsx());
   saveCloud(b64);   // the cloud copy first: it doesn't depend on the phone copy succeeding
@@ -1290,7 +1456,20 @@ function buildWidget(){
   };
 }
 let widgetTimer = null;
+// Android notifications: timed, unfinished reminders only.
+function syncReminders(){
+  if(!window.Android || !window.Android.setNotifications) return;
+  const cutoff=Date.now()-36*3600000;
+  const rows=items.filter(x=>x.kind==='reminder' && !x.paid && alertMode(x.alert)!=='off' && /^\d{2}:\d{2}$/.test(x.time||'')).map(x=>{
+    const d=parseIso(x.date), hm=x.time.split(':').map(Number);
+    if(hm[0]>23||hm[1]>59)return null;
+    d.setHours(hm[0],hm[1],0,0);
+    return {t:d.getTime(),id:x.id,title:T('kind|Reminder'),text:x.description||T('kind|Reminder'),mode:alertMode(x.alert)};
+  }).filter(x=>x && Number.isFinite(x.t) && x.t>cutoff);
+  try{window.Android.setNotifications(JSON.stringify(rows));}catch(e){}
+}
 function syncWidget(){
+  syncReminders();
   clearTimeout(widgetTimer);
   widgetTimer = setTimeout(() => { try { if(window.Android && window.Android.setWidget) window.Android.setWidget(JSON.stringify(buildWidget())); } catch(e){} }, 400);
 }
@@ -1303,7 +1482,7 @@ const shortPath = p => { const i = p.indexOf('/Documents/'); return i >= 0 ? p.s
 function updateFileInfo(){
   let info;
   if(DESK){ deskInfo(); return; }
-  if(!window.Android) info = T('Saving to a file needs Chrome or Edge on a computer, or the Android app. Export still works.');
+  if(!window.Android) info = T('Direct saving needs a compatible file picker and write permission. Export still works.');
   else if(fileState.error) info = T('Last save failed: {e}', {e: fileState.error});
   else if(fileState.path) info = shortPath(fileState.path);
   else info = T('{path} (created after your first entry)', {path: 'Documents/Calendarium/' + fileState.name});
@@ -1324,18 +1503,37 @@ function updateFileInfo(){
 // Each side remembers the file's time right after it last saved it. If the file is newer than that when the
 // app opens or comes back to the front, another device saved it: the app offers to load it, and never
 // overwrites it without asking.
-const DESK = !window.Android && 'showOpenFilePicker' in window;
+// The Calendarium folder (Windows): Calendarium.cmd starts a helper on this computer that serves the app
+// and reads and writes Calendarium.xlsx next to it. Its address carries a one-time token (#t=…).
+const SRV = (() => {
+  try{
+    if(window.Android || !/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) return null;
+    const m = location.hash.match(/(?:^#|&)t=([0-9a-f]{32})(?:&|$)/);
+    if(m){ sessionStorage.setItem('srvToken', m[1]); history.replaceState(null, '', location.pathname + location.search); return {t: m[1]}; }
+    const t = sessionStorage.getItem('srvToken');
+    return t && /^[0-9a-f]{32}$/.test(t) ? {t} : null;
+  }catch(e){ return null; }
+})();
+const DESK_OPEN = !window.Android && !!window.crypto?.subtle && typeof window.showOpenFilePicker === 'function';
+const DESK_SAVE = !window.Android && !!window.crypto?.subtle && typeof window.showSaveFilePicker === 'function';
+// Chrome and Edge elsewhere: choose the Calendarium folder once; Calendarium.xlsx is kept in it.
+const DESK_DIR = !window.Android && !SRV && !!window.crypto?.subtle && typeof window.showDirectoryPicker === 'function';
+const DESK = DESK_OPEN || DESK_SAVE || (!!SRV && !!window.crypto?.subtle);
 document.body.classList.add(window.Android ? 'is-android' : DESK ? 'is-desk' : 'is-web');
 let syncPending = null;
 function fileChanged(where, mod){
   if($('syncBg').classList.contains('open')) return;
   syncPending = {where, mod}; resetSyncBtn();
   const name = where === 'cloud' ? cloud.name : desk.name;
-  $('syncTxt').textContent = T('{f} was saved at {when}, after this device last saved it, probably on another device.', {f: name || 'Calendarium.xlsx', when: whenStr(mod)});
+  $('syncTxt').textContent = where === 'desk' ? T('{f} changed outside Calendarium. The file will not be overwritten. Export your current data first if you want to keep both versions.', {f:name || 'Calendarium.xlsx'}) : T('{f} was saved at {when}, after this device last saved it, probably on another device.', {f: name || 'Calendarium.xlsx', when: whenStr(mod)});
   $('syncBg').classList.add('open');
 }
 async function syncLoad(){
   const p = syncPending; if(!p) return;
+  if(p.where === 'desk'){
+    try{const bytes = new Uint8Array(await (await deskHandle.getFile()).arrayBuffer());$('syncBg').classList.remove('open');syncPending=null;showImport(bytes,desk.name);}
+    catch(e){toast(T('Can’t import: {e}',{e:e.message||e}),true);}return;
+  }
   let bytes;
   try{
     if(p.where === 'cloud'){
@@ -1359,93 +1557,198 @@ function syncKeep(){
   resetSyncBtn();
   const p = syncPending; if(!p) return;
   $('syncBg').classList.remove('open'); syncPending = null;
-  if(p.where === 'cloud'){ cloud.mod = p.mod; store.set('cloud', cloud); writeFile(true); } else { desk.mod = p.mod; store.set('desk', desk); deskWrite(true); }
+  if(p.where === 'cloud'){ cloud.mod = p.mod; store.set('cloud', cloud); writeFile(true); } else { updateFileInfo(); toast(T('External file preserved. Choose a new file to continue saving.')); }
 }
 function syncCheck(){
   if(document.hidden) return;
   if(DESK) deskCheck();
 }
 
-// --- on a computer: the file itself, through the browser (Chrome / Edge) ---
-let desk = store.get('desk', {name: '', mod: 0, saved: null, error: ''}), deskHandle = null, deskPerm = false;
-const XLSX_TYPES = [{description: 'Excel', accept: {'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx']}}];
-function idb(mode, fn){
-  return new Promise((ok, no) => { const r = indexedDB.open('calendarium', 1);
-    r.onupgradeneeded = () => r.result.createObjectStore('kv');
-    r.onsuccess = () => { try{ const tx = r.result.transaction('kv', mode), q = fn(tx.objectStore('kv')); tx.oncomplete = () => ok(q && q.result); tx.onerror = () => no(tx.error); }catch(e){ no(e); } };
-    r.onerror = () => no(r.error); });
+// --- Browser file destinations, independent of interface layout. ---
+const emptyDesk=()=>({name:'',mod:0,saved:null,error:'',sha256:''});
+let desk=store.get('desk',emptyDesk()),deskHandle=null,deskPerm=false;
+let deskBackup=store.get('deskBackup',emptyDesk()),deskBackupHandle=null,deskBackupPerm=false;
+let pendingDeskLink=null, deskBusy=Promise.resolve(), deskWriting=false, deskReady=false, deskStarting=null, deskNotified='';
+const XLSX_TYPES=[{description:'Excel',accept:{'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':['.xlsx']}}];
+function idb(mode,fn){
+ return new Promise((ok,no)=>{const r=indexedDB.open('calendarium',1);
+  r.onupgradeneeded=()=>r.result.createObjectStore('kv');
+  r.onsuccess=()=>{const db=r.result;try{const tx=db.transaction('kv',mode),q=fn(tx.objectStore('kv'));tx.oncomplete=()=>{db.close();ok(q&&q.result);};tx.onerror=()=>{db.close();no(tx.error);};tx.onabort=()=>{db.close();no(tx.error||new Error('IndexedDB'));};}catch(e){db.close();no(e);}};
+  r.onerror=()=>no(r.error);
+ });
 }
+async function deskHash(bytes){const h=await crypto.subtle.digest('SHA-256',bytes);return Array.from(new Uint8Array(h),v=>v.toString(16).padStart(2,'0')).join('');}
+const deskSlot=k=>k==='backup'?{h:deskBackupHandle,meta:deskBackup,perm:deskBackupPerm}:{h:deskHandle,meta:desk,perm:deskPerm};
+function deskSet(k,h,meta,perm){
+ if(k==='backup'){deskBackupHandle=h;deskBackup=meta;deskBackupPerm=perm;}
+ else{deskHandle=h;desk=meta;deskPerm=perm;}
+}
+async function deskStore(k){
+ const {h,meta}=deskSlot(k),key=k==='backup'?'backup':'file';
+ store.set(k==='backup'?'deskBackup':'desk',meta);
+ try{await idb('readwrite',st=>h?st.put(h.srv?{srv:true,meta}:{handle:h,meta},key):st.delete(key));}
+ catch(e){toast(T('File connection could not be remembered.'),true);}
+}
+async function deskDistinct(h,k){
+ const other=deskSlot(k==='backup'?'main':'backup').h;
+ if(other&&(h.srv||other.srv)){if(h.srv&&other.srv)throw new Error(T('Choose different files for primary and backup.'));return;}
+ if(other&&(typeof h.isSameEntry!=='function'||await h.isSameEntry(other)))throw new Error(T('Choose different files for primary and backup.'));
+}
+// A file handle for Calendarium.xlsx in the Calendarium folder, served by the local helper. It behaves like a
+// browser file handle, so the same verified reads and writes (SHA-256 before and after) apply.
+async function srvFetch(path,o={}){
+ try{return await fetch(path,Object.assign({},o,{cache:'no-store',headers:Object.assign({},o.headers||{},{'X-Calendarium-Token':SRV.t})}));}
+ catch(e){throw new Error(T('The Calendarium folder helper is not running. Close this window and open Calendarium.cmd again.'));}
+}
+async function srvFail(r){const t=(await r.text().catch(()=>''))||String(r.status);return new Error(r.status===403?T('The Calendarium folder helper is not running. Close this window and open Calendarium.cmd again.'):t);}
+function srvHandle(){return {kind:'file',name:'Calendarium.xlsx',srv:true,
+ async queryPermission(){return 'granted';},async requestPermission(){return 'granted';},
+ async isSameEntry(o){return !!(o&&o.srv);},
+ async getFile(){const r=await srvFetch('/api/file');
+  if(r.status===404)return new File([],'Calendarium.xlsx',{lastModified:0});
+  if(!r.ok)throw await srvFail(r);
+  return new File([await r.arrayBuffer()],'Calendarium.xlsx',{lastModified:Number(r.headers.get('X-Mtime'))||0});},
+ async createWritable(){const parts=[];return {async write(b){parts.push(b);},async abort(){parts.length=0;},
+  async close(){const r=await srvFetch('/api/file',{method:'PUT',body:new Blob(parts)});if(!r.ok)throw await srvFail(r);}};}};}
+function srvPing(){if(SRV)srvFetch('/api/ping',{method:'POST'}).catch(()=>{});}
 async function deskStart(){
-  try{ deskHandle = await idb('readonly', st => st.get('file')) || null; }catch(e){ deskHandle = null; }
-  if(deskHandle){ try{ deskPerm = (await deskHandle.queryPermission({mode: 'readwrite'})) === 'granted'; }catch(e){ deskPerm = false; } }
-  updateFileInfo();
-  if(deskPerm) deskCheck();
+ for(const k of ['main','backup']){
+  try{const saved=await idb('readonly',st=>st.get(k==='backup'?'backup':'file'));
+   if(saved&&saved.srv&&!SRV)continue;   // linked to the folder helper; this window was not opened through it
+   if(saved){const h=saved.srv?srvHandle():(saved.handle||saved),meta=saved.meta||deskSlot(k).meta;
+    // Legacy weak hashes are not a write baseline. An existing file must be explicitly reviewed and reselected.
+    if(!saved.meta)meta.sha256='';
+    let perm=false;try{perm=(await h.queryPermission({mode:'readwrite'}))==='granted';}catch(e){}
+    deskSet(k,h,meta,perm);
+   }}catch(e){}
+ }
+ deskReady=true;updateFileInfo();await deskCheck();
+ // Opened through Calendarium.cmd: the workbook next to the app is the main file. A new or empty one is
+ // created and saved; an existing one is shown for Replace/Add first, as with any existing file.
+ if(SRV&&!deskHandle)await deskLink(srvHandle(),true);
 }
-async function deskAllow(){
-  if(!deskHandle) return;
-  try{ deskPerm = (await deskHandle.requestPermission({mode: 'readwrite'})) === 'granted'; }catch(e){ deskPerm = false; }
-  updateFileInfo();
-  if(deskPerm) deskCheck();
-}
-async function deskIsOurs(f){
-  if(!desk.hash) return false;
-  if(hashBytes(new Uint8Array(await f.arrayBuffer())) !== desk.hash) return false;
-  desk.mod = f.lastModified; store.set('desk', desk); return true;
+async function deskAllow(k='main'){
+ const {h,meta}=deskSlot(k);if(!h||deskWriting)return;
+ let perm=false;try{perm=(await h.requestPermission({mode:'readwrite'}))==='granted';}catch(e){}
+ deskSet(k,h,meta,perm);updateFileInfo();if(perm)await deskCheck();
 }
 async function deskCheck(){
-  if(!deskHandle || !deskPerm) return;
-  try{ const f = await deskHandle.getFile();
-    if(desk.mod && f.lastModified > desk.mod + 2000 && !(await deskIsOurs(f))) fileChanged('desk', f.lastModified);
-  }catch(e){ desk.error = e.message || String(e); updateFileInfo(); }
+ if(!deskReady||deskWriting)return;
+ for(const k of ['main','backup']){
+  const {h,meta}=deskSlot(k);if(!h)continue;
+  try{
+   const perm=(await h.queryPermission({mode:'readwrite'}))==='granted';
+   if(h!==deskSlot(k).h||deskWriting)continue;
+   deskSet(k,h,meta,perm);if(!perm)continue;
+   const f=await h.getFile(),actual=await deskHash(await f.arrayBuffer());
+   if(h!==deskSlot(k).h||deskWriting)continue;
+   if(!meta.sha256)meta.error=T('Review and select the file again before saving.');
+   else if(actual!==meta.sha256){
+    meta.error=T('File changed outside Calendarium.');
+    if(k==='main'&&actual!==deskNotified){deskNotified=actual;fileChanged('desk',f.lastModified);}
+   }else{meta.error='';meta.mod=f.lastModified;if(k==='main')deskNotified='';}
+  }catch(e){if(h===deskSlot(k).h)meta.error=e.message||String(e);}
+ }
+ updateFileInfo();
 }
-let deskBusy = Promise.resolve();
-function deskWrite(showToast){
-  deskBusy = deskBusy.then(async () => {
-    if(!deskHandle || !deskPerm){ updateFileInfo(); return; }
-    try{
-      const f = await deskHandle.getFile();
-      if(desk.mod && f.lastModified > desk.mod + 2000 && !(await deskIsOurs(f))){ fileChanged('desk', f.lastModified); return; }   // saved elsewhere: ask first
-      const bytes = buildXlsx();
-      const w = await deskHandle.createWritable(); await w.write(bytes); await w.close();
-      const g = await deskHandle.getFile();
-      desk = {name: g.name, mod: g.lastModified, saved: Date.now(), error: '', hash: hashBytes(bytes)};
-    }catch(e){ desk.error = (e && e.message) || String(e); }
-    store.set('desk', desk); updateFileInfo();
-    if(desk.error) toast(T('Could not write the spreadsheet: {e}', {e: desk.error}), true);
-    else if(showToast) toast(T('Spreadsheet saved'));
-  });
-  return deskBusy;
+async function deskWriteOne(k,bytes,showToast){
+ const {h,meta,perm}=deskSlot(k);if(!h)return false;
+ let w;
+ try{
+  if(!perm||(await h.queryPermission({mode:'readwrite'}))!=='granted'){deskSet(k,h,meta,false);throw new Error(T('needs your permission'));}
+  await deskDistinct(h,k);
+  if(!meta.sha256)throw new Error(T('Review and select the file again before saving.'));
+  const f=await h.getFile(),actual=await deskHash(await f.arrayBuffer());
+  if(actual!==meta.sha256){if(k==='main'&&actual!==deskNotified){deskNotified=actual;fileChanged('desk',f.lastModified);}throw new Error(T('File changed outside Calendarium.'));}
+  const wanted=await deskHash(bytes);
+  w=await h.createWritable();await w.write(bytes);await w.close();w=null;
+  const g=await h.getFile(),actualWritten=await deskHash(await g.arrayBuffer());
+  if(actualWritten!==wanted)throw new Error(T('The file write could not be verified.'));
+  deskSet(k,h,{name:g.name,mod:g.lastModified,saved:Date.now(),error:'',sha256:actualWritten},true);
+  await deskStore(k);return true;
+ }catch(e){if(w){try{await w.abort();}catch(_){}}
+  meta.error=e?.message||String(e);store.set(k==='backup'?'deskBackup':'desk',meta);
+  if(showToast)toast(T('Could not write the spreadsheet: {e}',{e:meta.error}),true);return false;}
 }
-async function deskLink(h, readIt){
-  try{ if((await h.requestPermission({mode: 'readwrite'})) !== 'granted') return; }catch(e){ return; }
-  deskHandle = h; deskPerm = true;
-  try{ await idb('readwrite', st => st.put(h, 'file')); }catch(e){}
-  const f = await h.getFile();
-  desk = {name: f.name, mod: f.lastModified, saved: null, error: ''}; store.set('desk', desk);
-  updateFileInfo();
-  let res = null;
-  if(readIt && f.size){ try{ res = parseXlsx(new Uint8Array(await f.arrayBuffer())); }catch(e){ res = null; } }
-  if(res) showImport(new Uint8Array(await f.arrayBuffer()), f.name);   // the file already has data: Replace or Add, as with any import
-  else deskWrite(true);
+function deskWrite(showToast,onlyBackup=false){
+ deskBusy=deskBusy.then(async()=>{
+  if(deskStarting)await deskStarting;if(!deskReady)return false;
+  deskWriting=true;updateFileInfo();
+  try{
+   const bytes=buildXlsx();
+   const main=onlyBackup?false:await deskWriteOne('main',bytes,false);
+   const backup=await deskWriteOne('backup',bytes,false);
+   if(showToast){if(onlyBackup)toast(T(backup?'Backup file saved and verified.':'Backup file not verified.'),!backup);
+    else if(main&&(!deskBackupHandle||backup))toast(T('Spreadsheet saved'));
+    else if(main)toast(T('Main file saved; backup not verified.'),true);
+    else if(backup)toast(T('Backup saved; main file not verified.'),true);
+    else toast(T('No external file write was verified.'),true);}
+   return main||backup;
+  }finally{deskWriting=false;updateFileInfo();}
+ }).catch(e=>{deskWriting=false;updateFileInfo();toast(T('Could not write the spreadsheet: {e}',{e:e.message||e}),true);return false;});
+ return deskBusy;
 }
-async function deskOpen(){ try{ const [h] = await window.showOpenFilePicker({types: XLSX_TYPES, excludeAcceptAllOption: true}); await deskLink(h, true); }catch(e){} }
-async function deskNew(){ try{ const h = await window.showSaveFilePicker({suggestedName: 'Calendarium.xlsx', types: XLSX_TYPES}); await deskLink(h, false); }catch(e){} }
-async function deskUnlink(){
-  deskHandle = null; deskPerm = false; desk = {name: '', mod: 0, saved: null, error: ''}; store.set('desk', desk);
-  try{ await idb('readwrite', st => st.delete('file')); }catch(e){}
-  updateFileInfo(); toast(T('The app no longer saves to that file'));
+async function deskLink(h,readIt,k='main'){
+ if(deskWriting||!deskReady)return;
+ try{
+  if(!h||typeof h.createWritable!=='function'||typeof h.requestPermission!=='function')throw new Error(T('Direct saving needs a compatible file picker and write permission. Export still works.'));
+  await deskDistinct(h,k);
+  if((await h.requestPermission({mode:'readwrite'}))!=='granted')throw new Error(T('needs your permission'));
+  const f=await h.getFile(),bytes=new Uint8Array(await f.arrayBuffer()),sha256=await deskHash(bytes);
+  const meta={name:f.name,mod:f.lastModified,saved:null,error:'',sha256};
+  if(f.size){
+   if(!readIt||k==='backup')throw new Error(T('Choose a new file name; the existing file was not overwritten.'));
+   const changed=deskHandle&&typeof h.isSameEntry==='function'&&await h.isSameEntry(deskHandle)&&desk.sha256&&desk.sha256!==sha256;
+   // Validate before changing a link. Canceling import preserves the prior link and all files.
+   parseXlsx(bytes);
+   if(!showImport(bytes,f.name))return;
+   if(changed){toast(T('External file preserved. Choose a new file to continue saving.'),true);return;}
+   pendingDeskLink={h,meta};return;
+  }
+  if(deskWriting)throw new Error(T('Saving is in progress. Try again.'));
+  deskSet(k,h,meta,true);await deskStore(k);updateFileInfo();deskWrite(true,k==='backup');
+ }catch(e){if(e?.name!=='AbortError')toast(T('Could not open that file')+': '+(e.message||e),true);}
+}
+async function deskOpen(){if(!DESK_OPEN)return;try{const [h]=await window.showOpenFilePicker({types:XLSX_TYPES,excludeAcceptAllOption:true});if(h)await deskLink(h,true);}catch(e){if(e?.name!=='AbortError')toast(T('Could not open that file'),true);}}
+async function deskNew(k='main'){if(!DESK_SAVE)return;try{const h=await window.showSaveFilePicker({suggestedName:k==='backup'?'Calendarium-backup.xlsx':'Calendarium.xlsx',types:XLSX_TYPES});await deskLink(h,false,k);}catch(e){if(e?.name!=='AbortError')toast(T('Could not open that file'),true);}}
+async function deskFolder(){
+ if(SRV){await deskLink(srvHandle(),true);return;}   // e.g. after Cancel on the first Replace/Add review
+ if(!DESK_DIR)return;
+ try{
+  const dir=await window.showDirectoryPicker({id:'calendarium-folder',mode:'readwrite'});
+  if((await dir.requestPermission({mode:'readwrite'}))!=='granted')throw new Error(T('needs your permission'));
+  const h=await dir.getFileHandle('Calendarium.xlsx',{create:true});
+  await deskLink(h,(await h.getFile()).size>0);
+ }catch(e){if(e?.name!=='AbortError')toast(T('Could not open that folder')+': '+(e.message||e),true);}
+}
+async function deskUnlink(k='main'){
+ if(deskWriting||!deskReady)return;
+ deskSet(k,null,emptyDesk(),false);await deskStore(k);updateFileInfo();toast(T('The app no longer saves to that file'));
 }
 function deskInfo(){
-  const linked = !!deskHandle;
-  $('fileInfo').textContent = !linked ? T('No file chosen yet') : desk.error ? T('Last save failed: {e}', {e: desk.error}) : (desk.name || 'Calendarium.xlsx') + (deskPerm ? '' : ' · ' + T('needs your permission'));
-  $('fileWhen').textContent = linked && deskPerm && desk.saved && !desk.error ? '✓ ' + whenStr(desk.saved) : '';
-  $('deskAllow').classList.toggle('hidden', !linked || deskPerm);
-  $('deskUnlink').classList.toggle('hidden', !linked);
-  $('saveNow').classList.toggle('hidden', !linked || !deskPerm);
-  $('deskOpenT').textContent = T(linked ? 'Open another file' : 'Open an existing file');
-  const need = linked && !deskPerm, si = $('syncInfo');
-  si.textContent = need ? T('Tap to reconnect the spreadsheet') : desk.error ? T('Spreadsheet not saved') : '';
-  si.classList.toggle('tap', need); si.onclick = need ? deskAllow : null;
+ const linked=!!deskHandle,backup=!!deskBackupHandle;
+ const label=(meta,h,perm)=>!h?T('No file chosen yet'):(h.srv?T('Calendarium.xlsx, next to the app'):(meta.name||'Calendarium.xlsx'))+(meta.error?' · '+meta.error:perm?'':' · '+T('needs your permission'));
+ $('fileInfo').textContent=label(desk,deskHandle,deskPerm);
+ $('fileWhen').textContent=linked&&deskPerm&&desk.saved&&!desk.error?'✓ '+whenStr(desk.saved):'';
+ $('deskBackupInfo').textContent=label(deskBackup,deskBackupHandle,deskBackupPerm);
+ $('deskBackupWhen').textContent=backup&&deskBackupPerm&&deskBackup.saved&&!deskBackup.error?'✓ '+whenStr(deskBackup.saved):'';
+ $('deskAllow').classList.toggle('hidden',!linked||deskPerm);
+ $('deskUnlink').classList.toggle('hidden',!linked);
+ $('saveNow').classList.toggle('hidden',(!linked&&!backup));
+ $('deskOpen').classList.toggle('hidden',!DESK_OPEN||!!SRV);
+ $('deskNew').classList.toggle('hidden',!DESK_SAVE||!!SRV);
+ $('deskFolder').classList.toggle('hidden',SRV?linked:!DESK_DIR);
+ $('deskFolderT').textContent=T(SRV?'Use Calendarium.xlsx in this folder':'Choose Calendarium folder');
+ if(SRV)$('deskUnlink').classList.add('hidden');
+ $('deskBackupNew').classList.toggle('hidden',!DESK_SAVE);
+ $('deskBackupAllow').classList.toggle('hidden',!backup||deskBackupPerm);
+ $('deskBackupSave').classList.toggle('hidden',!backup||!deskBackupPerm);
+ $('deskBackupStop').classList.toggle('hidden',!backup);
+ for(const id of ['deskFolder','deskAllow','deskUnlink','deskOpen','deskNew','deskBackupNew','deskBackupAllow','deskBackupSave','deskBackupStop','saveNow','deskCheckNow'])$(id).disabled=deskWriting||!deskReady;
+ $('deskOpenT').textContent=T(linked?'Open another file':'Open an existing file');
+ const need=linked&&!deskPerm,unsaved=!!SRV&&deskReady&&!linked,si=$('syncInfo');
+ si.textContent=need?T('Tap to reconnect the spreadsheet'):unsaved||desk.error?T('Spreadsheet not saved'):deskBackup.error?T('Backup file not verified.'):'';
+ si.classList.toggle('tap',need||unsaved);si.onclick=need?()=>deskAllow():unsaved?()=>deskFolder():null;
 }
 
 // ---------- reading an .xlsx file (import) ----------
@@ -1453,7 +1756,7 @@ const COLMAP = {
   date: ['ημερομηνια','date','ημ/νια'], year: ['ετος','year'], month: ['μηνας','month'], day: ['ημερα','day'],
   category: ['κατηγορια','category','τυπος','type'], account: ['λογαριασμος','διαμεσος','account'],
   description: ['περιγραφη','description'], inst: ['δοση','installment','installment no.'],
-  of: ['δοσεις','installments','total installments'], amount: ['ποσο','amount','sum'], time: ['ωρα','time'], place: ['τοποθεσια','location','place']
+  of: ['δοσεις','installments','total installments'], amount: ['ποσο','amount','sum'], time: ['ωρα','time'], place: ['τοποθεσια','location','place'], alert: ['ειδοποιηση','notification','alert']
 };
 // Returns every sheet of an .xlsx file as {name, rows}.
 function readSheets(bytes){
@@ -1585,7 +1888,8 @@ function rowsToEntries(rows){
     const inst = parseInt(get('inst'), 10), of = parseInt(get('of'), 10);
     out.push({date, time: excelTime(get('time')), kind, paid, description: desc, account,
       inst: inst > 0 ? inst : null, of: of > 0 ? of : null, sum: kind === 'reminder' ? (sum === null ? null : sum) : sum,
-      place: String(get('place') == null ? '' : get('place')).trim() || undefined});
+      place: String(get('place') == null ? '' : get('place')).trim() || undefined,
+      alert: kind === 'reminder' ? alertMode(get('alert')) : undefined});
   });
   return {entries: out, skipped};
 }
@@ -1597,7 +1901,7 @@ function exportSheet(){
   if(window.Android && window.Android.exportFile){ window.Android.exportFile(name, toBase64(buildXlsx())); return; }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([buildXlsx()], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
-  a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  a.download = name; document.body.appendChild(a); a.click(); const url=a.href; a.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000);toast(T('Download requested. Verify that the file was saved.'));
 }
 window.onExportDone = ok => ok ? toast(T('Exported {n} entries', {n: items.length})) : toast(T('Export failed'), true);
 window.onFileError = () => toast(T('Could not open that file'), true);
@@ -1630,9 +1934,10 @@ function parseXlsx(bytes){
     return res;
 }
 function showImport(bytes, name){
+  pendingDeskLink=null;
   let res;
   try{ res = parseXlsx(bytes); }
-  catch(e){ toast(T('Can’t import: {e}', {e: e && e.message || e}), true); return; }
+  catch(e){ toast(T('Can’t import: {e}', {e: e && e.message || e}), true); return false; }
   pendingImport = res;
   const n = k => res.entries.filter(x => x.kind === k).length;
   const span = list => fullDate(list.reduce((a, x) => x.date < a ? x.date : a, '9999')) + ' – ' + fullDate(list.reduce((a, x) => x.date > a ? x.date : a, '0000'));
@@ -1649,11 +1954,12 @@ function showImport(bytes, name){
   $('impAdd').textContent = T('Add to what’s in the app');
   $('impAdd').classList.toggle('hidden', !have.length);
   $('setBg').classList.remove('open');
-  $('impBg').classList.add('open');
+  $('impBg').classList.add('open');return true;
 }
 function applyImport(replace){
   if(!pendingImport) return;
   const res = pendingImport, lv = res.leaves || [], nts = res.notes || [];
+  if(pendingDeskLink&&DESK){if(deskWriting){toast(T('Saving is in progress. Try again.'),true);return;}const link=pendingDeskLink;pendingDeskLink=null;deskSet('main',link.h,link.meta,true);deskStore('main');}
   store.set('undoItems', {items, nextId, leaves, nextLv, notes, nextNote, at: Date.now(), replaced: replace});
   if(nts.length){
     if(replace) notes = [];
@@ -1675,7 +1981,7 @@ function applyImport(replace){
   const parts = [res.entries.length ? tn(res.entries.length, '1 entry', '{n} entries') : '', lv.length ? tn(lv.length, '1 leave row', '{n} leave rows') : '', nts.length ? tn(nts.length, '1 note', '{n} notes') : ''].filter(Boolean);
   toast(T(replace ? 'Replaced with {what}' : 'Added {what}', {what: parts.join(' ' + T('and') + ' ')}));
 }
-function closeImport(){ $('impBg').classList.remove('open'); pendingImport = null; }
+function closeImport(){ $('impBg').classList.remove('open'); pendingImport = null; pendingDeskLink=null; }
 function undoImport(){
   const u = store.get('undoItems', null); if(!u) return;
   if(!confirm(T('Go back to what you had before the last import ({what})?', {what: tn(u.items.length, '1 entry', '{n} entries') + (u.leaves ? ', ' + tn(u.leaves.length, '1 leave row', '{n} leave rows') : '')}))) return;
@@ -1906,7 +2212,7 @@ function renderLeave(){
 let lvMode = 'take', lvEditing = null;
 function setLvMode(m){
   lvMode = m;
-  document.querySelectorAll('#lvMode button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  document.querySelectorAll('#lvMode button').forEach(b => selectButton(b, b.dataset.m === m));
   document.querySelectorAll('.lv-take').forEach(e => e.classList.toggle('hidden', m !== 'take'));
   document.querySelectorAll('.lv-grant').forEach(e => e.classList.toggle('hidden', m !== 'grant'));
   lvCalc();
@@ -1928,7 +2234,8 @@ function lvCalc(){
     $('lvCalc').innerHTML = type && n ? esc(T('{t}: {a} → {b} left', {t: type, a: lvFmt(left), b: lvFmt(left + n)})) : T('Days you are entitled to, e.g. 25 Κανονική on 1 January.');
   }
 }
-function openLeave(ids){
+function openLeave(ids, inline = false){
+  if(!inline && inlineLeave) closeEditor();
   lvEditing = ids ? leaves.filter(x => ids.includes(x.id)) : null;
   $('lvTypes').innerHTML = [...new Set(leaves.map(x => x.type))].map(t => `<option value="${esc(t)}">`).join('');
   setCheck('lvHalf', false);
@@ -1945,9 +2252,9 @@ function openLeave(ids){
     setLvMode('take');
   }
   $('lvDel').classList.toggle('hidden', !lvEditing);
-  $('lvBg').classList.add('open');
+  if(!inline) $('lvBg').classList.add('open');
 }
-function closeLeave(){ $('lvBg').classList.remove('open'); lvEditing = null; }
+function closeLeave(){ if(inlineLeave){ closeEditor(); return; } $('lvBg').classList.remove('open'); lvEditing = null; }
 function saveLeave(e){
   const before = snap();
   e.preventDefault();
@@ -2199,11 +2506,66 @@ function makePdf(title, period, list, fileName){
 
 // ---------- editor ----------
 let editing = null, editingNote = null, eKind = 'expense', isDup = false;
-const setCheck = (id, on) => { $(id).classList.toggle('on', on); $(id).dataset.on = on ? '1' : ''; };
+let newEntryFlow = false, inlineLeave = false, leaveDraft = false;
+function markEntryKind(k){
+  document.querySelectorAll('#fKind button').forEach(b => {
+    const selected = b.dataset.k === k;
+    b.classList.toggle('on', selected); b.setAttribute('aria-pressed', String(selected));
+  });
+}
+// Reuse the existing leave form and save handler in the SAME open editor overlay.
+// Keep both drafts while switching, then restore the original DOM on close.
+function restoreEntryPanel(){
+  if(!inlineLeave) return;
+  $('editForm').insertBefore($('fKindRow'), $('editForm').children[1]);
+  $('lvBg').appendChild($('lvForm'));
+  $('editForm').classList.remove('hidden');
+  inlineLeave = false;
+}
+function showInlineLeave(){
+  if(inlineLeave) return;
+  if(!leaveDraft){
+    openLeave(null, true);
+    const date = $('fDate').value;
+    if(date){ $('lvFrom').value = date; $('lvTo').value = date; lvCalc(); }
+    leaveDraft = true;
+  }
+  $('lvTitle').textContent = T('New entry');
+  $('lvForm').insertBefore($('fKindRow'), $('lvMode'));
+  $('editBg').appendChild($('lvForm'));
+  $('editForm').classList.add('hidden');
+  inlineLeave = true;
+  markEntryKind('leave');
+  $('lvForm').scrollTop = 0;
+}
+function selectEntryKind(k){
+  if(k === 'leave'){
+    if(newEntryFlow){ showInlineLeave(); return; }
+    // Editing an existing non-leave item does not convert it to leave.
+    return;
+  }
+  if(inlineLeave) restoreEntryPanel();
+  setKind(k);
+  if(!editing && !editingNote && !paidTouched){
+    if(k === 'reminder' || k === 'note') setCheck('fPaid', false); else autoPaid();
+  }
+}
+const setCheck = (id, on) => { $(id).classList.toggle('on', on); $(id).dataset.on = on ? '1' : ''; if(id === 'fPaid') $('fPaidL').setAttribute('aria-checked',String(!!on)); };
+let draftAlert='sound', lastAlert='sound';
+function refreshAlert(){
+  const timed=!!$('fTime').value;
+  $('fNotifyL').disabled=!timed;
+  const enabled=timed && draftAlert!=='off';
+  $('fNotifyL').setAttribute('aria-checked',String(enabled));
+  $('fNotifyCheck').classList.toggle('on',enabled);
+  $('fNotifyModes').classList.toggle('hidden',!enabled);
+  $('fNotifyHint').classList.toggle('hidden',timed);
+  document.querySelectorAll('#fNotifySeg button').forEach(b=>selectButton(b,b.dataset.alert===draftAlert));
+}
 // eKind 'auto' (new entries): saved as an expense when it has an amount, otherwise as a reminder.
 function setKind(k){
   eKind = k;
-  document.querySelectorAll('#fKind button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
+  markEntryKind(k);
   const prev = setKind.last; setKind.last = k;
   // the text moves between the one-line description and the note box when the kind changes
   if(k === 'note' && prev !== 'note' && !$('fNoteTxt').value.trim()) $('fNoteTxt').value = $('fDesc').value;
@@ -2213,22 +2575,26 @@ function setKind(k){
   document.querySelectorAll('.rem-f').forEach(el => el.classList.toggle('hidden', k !== 'reminder'));
   document.querySelectorAll('.note-f').forEach(el => el.classList.toggle('hidden', k !== 'note'));
   $('fPaidL').parentElement.classList.toggle('hidden', k === 'note' && !editingNote);   // a new note is never done yet
-  if(!editing && !editingNote) $('editTitle').textContent = T(k === 'note' ? 'New note' : isDup ? 'title|Duplicate' : 'New entry');
+  if(!editing && !editingNote) $('editTitle').textContent = T(newEntryFlow ? 'New entry' : k === 'note' ? 'New note' : isDup ? 'title|Duplicate' : 'New entry');
   $('fSumHint').classList.toggle('hidden', k !== 'auto');
   $('fSum').placeholder = k === 'auto' ? T('empty = reminder') : '0,00';
-  $('fPaidT').textContent = T(k === 'expense' ? 'Paid (untick = pending / to-do)' : k === 'income' ? 'status|Received' : k === 'reminder' || k === 'note' ? 'status|Done' : 'Paid / done');
+  $('fPaidT').textContent = T(k === 'expense' ? 'status|Paid' : k === 'income' ? 'status|Received' : k === 'reminder' || k === 'note' ? 'status|Done' : 'Paid / done');
+  $('fPaidS').textContent = k === 'expense' ? T('Off: pending, listed in To-do') : '';   // one short line instead of a label that wraps
 }
 function openNote(n){
   openEditor(null, null, 'note');
-  editingNote = n; $('editTitle').textContent = T('Edit note');
+  editingNote = n; newEntryFlow = false; $('fKind').querySelector('[data-k=leave]').classList.add('hidden'); $('editTitle').textContent = T('Edit note');
   $('fNoteTxt').value = n.text; $('fDesc').value = n.text.split('\n')[0];
   setCheck('fPaid', !!n.done); $('fPaidL').parentElement.classList.remove('hidden');
   $('delBtn').classList.remove('hidden'); $('dupBtn').classList.remove('hidden');
 }
 function openEditor(item, preset, kindOverride){
+  restoreEntryPanel(); leaveDraft = false; lvEditing = null;
   editing = item || null; editingNote = null; setKind.last = null; $('fNoteTxt').value = '';
   const dup = !item && preset && preset.kind && preset.kind !== 'auto';
   isDup = dup;
+  newEntryFlow = !item && !dup;
+  $('fKind').querySelector('[data-k=leave]').classList.toggle('hidden', !newEntryFlow);
   $('editTitle').textContent = T(item ? 'Edit entry' : dup ? 'title|Duplicate' : 'New entry');
   const x = item || Object.assign({kind:'expense', paid:false, date: selDate, time:'', description:'', account:'', inst:null, of:null, sum:null}, preset || {});
   const k = kindOverride || x.kind;
@@ -2238,6 +2604,7 @@ function openEditor(item, preset, kindOverride){
   $('fDesc').value = x.description || '';
   $('fDate').value = x.date;
   $('fTime').value = x.time || '';
+  draftAlert=alertMode(x.alert); lastAlert=draftAlert==='off'?'sound':draftAlert; refreshAlert();
   $('fSum').value = typeof x.sum === 'number' ? fmt(x.sum) : '';
   $('fAcc').value = x.account || ''; $('fPlace').value = x.place || ''; $('fPlaceMap').classList.toggle('hidden', !x.place);
   $('fInst').value = x.inst || ''; $('fOf').value = x.of || '';
@@ -2246,7 +2613,8 @@ function openEditor(item, preset, kindOverride){
   $('delBtn').classList.toggle('hidden', !item);
   $('dupBtn').classList.toggle('hidden', !item);
   $('editBg').classList.add('open');
-  if(!item) setTimeout(() => (k === 'note' ? $('fNoteTxt') : $('fDesc')).focus(), 80);
+  $('editForm').scrollTop = 0;
+  if(dup) setTimeout(() => { if($('editBg').classList.contains('open') && !inlineLeave) (eKind === 'note' ? $('fNoteTxt') : $('fDesc')).focus(); }, 80);
 }
 // Duplicate: same entry as new. An installment moves on to the next one, a month later; anything else is dated today.
 function duplicateEntry(){
@@ -2254,7 +2622,7 @@ function duplicateEntry(){
     const text = $('fNoteTxt').value; closeEditor(); openEditor(null, null, 'note'); $('fNoteTxt').value = text; return;
   }
   if(!editing) return;
-  const x = editing, copy = {kind: x.kind, description: x.description, account: x.account, sum: x.sum, time: x.time || '', inst: x.inst, of: x.of};
+  const x = editing, copy = {kind: x.kind, description: x.description, account: x.account, sum: x.sum, time: x.time || '', inst: x.inst, of: x.of, alert: x.alert};
   if(x.inst && x.of && x.inst < x.of){
     const d = parseIso(x.date), want = d.getMonth() + 1, nd = new Date(d.getFullYear(), want, d.getDate());
     if(nd.getMonth() !== want % 12) nd.setDate(0);              // 31st -> last day of a shorter month
@@ -2264,7 +2632,7 @@ function duplicateEntry(){
   closeEditor();
   openEditor(null, copy);
 }
-function closeEditor(){ $('editBg').classList.remove('open'); editing = null; editingNote = null; }
+function closeEditor(){ $('editBg').classList.remove('open'); restoreEntryPanel(); leaveDraft = false; newEntryFlow = false; lvEditing = null; editing = null; editingNote = null; }
 function parseSum(s){
   s = String(s).trim().replace(/\s/g,'').replace(/^[−-]/, '');
   if(!s) return null;
@@ -2280,7 +2648,7 @@ function save(e){
   if(eKind === 'note'){
     const text = $('fNoteTxt').value.replace(/\s+$/, '');
     if(!text.trim()){ toast(T('Write the note'), true); return; }
-    const done = !!$('fPaid').dataset.on;
+    const done = (editing || editingNote) ? !!$('fPaid').dataset.on : false;
     if(editingNote) Object.assign(editingNote, {text, done});
     else notes.push({id: nextNote++, text, done, at: today()});
     const wasItem = editing;                         // an entry turned into a note leaves the dated list
@@ -2304,7 +2672,8 @@ function save(e){
   if(!desc && !account){ toast(T('Add a description'), true); return; }
   const inst = parseInt($('fInst').value, 10), of = parseInt($('fOf').value, 10);
   const data = {date: $('fDate').value, time: /^\d\d:\d\d/.test($('fTime').value) ? $('fTime').value.slice(0,5) : '', kind, paid: !!$('fPaid').dataset.on, description: desc, account,
-    inst: inst > 0 ? inst : null, of: of > 0 ? of : null, sum, place: kind === 'reminder' && $('fPlace').value.trim() || undefined};
+    inst: inst > 0 ? inst : null, of: of > 0 ? of : null, sum, place: kind === 'reminder' && $('fPlace').value.trim() || undefined,
+    alert: kind === 'reminder' ? draftAlert : undefined};
   if(editing) Object.assign(editing, data); else items.push(Object.assign({id: nextId++}, data));
   if(editingNote){ notes = notes.filter(n => n !== editingNote); persistNotes(true); }   // a note given a date becomes an entry
   persist();
@@ -2333,7 +2702,7 @@ function openKindMenu(id){
   kindTarget = items.find(i => i.id === id); if(!kindTarget) return;
   $('kindFor').textContent = label(kindTarget);
   const cur = kindTarget.kind;
-  document.querySelectorAll('#kindBg [data-set]').forEach(b => b.classList.toggle('on', b.dataset.set === cur));
+  document.querySelectorAll('#kindBg [data-set]').forEach(b => selectButton(b, b.dataset.set === cur));
   $('kindBg').classList.add('open');
 }
 function closeKindMenu(){ $('kindBg').classList.remove('open'); kindTarget = null; }
@@ -2357,7 +2726,8 @@ let tab = 'home';
 // each tab has its own large title, which shrinks into the navigation bar when the page scrolls
 const TAB_TITLE = {home: '', cal: '', find: 'Search', more: 'More', exp: 'Expenses', todo: 'To-do', search: 'Accounts & search', leave: 'Leave', notes: 'Notes', settings: 'Settings'};
 function setTitles(){ const tt = TAB_TITLE[tab] ? T(TAB_TITLE[tab]) : ''; $('bigTitle').textContent = tt; $('navTitle').textContent = tt; document.body.classList.toggle('at-home', tab === 'home'); document.body.classList.toggle('no-title', !tt); }
-function setTab(t){
+const sectionHistory=[];
+function setTab(t, returning=false){
   const prevTab = tab; tab = t;
   // the sections open from Search, so the bar keeps Search lit there and the way back leads to it
   const SECT = ['exp', 'todo', 'leave', 'notes', 'search', 'settings'];
@@ -2365,8 +2735,13 @@ function setTab(t){
   document.querySelectorAll('.tabs button[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === base));
   document.querySelectorAll('[data-desktop-go]').forEach(b=>b.classList.toggle('on',b.dataset.desktopGo===t));
   syncDesktopNav();
-  setTab.back = t === 'search' && prevTab === 'exp' ? 'exp' : 'more';
-  $('backBtn').querySelector('span').textContent = T(setTab.back === 'exp' ? 'Expenses' : 'More');
+  if(t !== prevTab){
+    if(returning) sectionHistory.pop();
+    else if(SECT.includes(t)) sectionHistory.push(prevTab);
+    else sectionHistory.length=0;
+  }
+  setTab.back = sectionHistory[sectionHistory.length-1] || 'more';
+  $('backBtn').querySelector('span').textContent = T(TAB_TITLE[setTab.back] || 'Calendar');
   ['home','cal','find','more','exp','todo','search','leave','notes','settings'].forEach(v => $('v-' + v).classList.toggle('hidden', v !== t));
   $('pdfBtn').classList.toggle('hidden', t !== 'search');   // the search results; the month's PDF is in Search
   $('addBtn').classList.toggle('hidden', t === 'settings');
@@ -2432,6 +2807,8 @@ function homeShowDay(k){
 function render(){
   if(tab === 'home') renderHome(); else if(tab === 'cal') renderCal(); else if(tab === 'todo') renderTodo(); else if(tab === 'leave') renderLeave(); else if(tab === 'notes') renderNotes(); else if(tab === 'find') renderGlobal(); else if(tab === 'more') renderFind(); else if(tab === 'exp') renderExp(); else renderSearch();
   updateFileInfo();
+  syncSelectionStates();
+  $('qClear').classList.toggle('hidden',!$('q').value);
 }
 function openSettings(){ $('sCur').value = cfg.cur; updateFileInfo(); updateUndo(); }
 function closeSettings(e){ if(e) e.preventDefault(); cfg = Object.assign(cfg, {cur: $('sCur').value.trim()}); store.set('cfg', cfg); render(); }
@@ -2506,12 +2883,16 @@ const chipGroup = (id, set) => $(id).querySelectorAll('button').forEach(b => b.o
   $(id).querySelectorAll('button').forEach(o => o.classList.toggle('on', o === b)); set(b.dataset.f); searchLimit = 150; render();
 });
 chipGroup('searchChips', f => searchF = f);
-let qTimer; $('q').oninput = () => { clearTimeout(qTimer); qTimer = setTimeout(() => { searchLimit = 150; render(); }, 180); };
+let qTimer; $('q').oninput = () => { $('qClear').classList.toggle('hidden',!$('q').value); clearTimeout(qTimer); qTimer = setTimeout(() => { searchLimit = 150; render(); }, 180); };
+$('qClear').onclick = () => { $('q').value=''; $('q').oninput(); $('q').focus(); };
 ['qAcc','qFrom','qTo'].forEach(id => $(id).onchange = () => {
   const f = $('qFrom'), t = $('qTo');   // never an end before the start
   if(f.value && t.value && t.value < f.value){ if(id === 'qTo') f.value = t.value; else t.value = f.value; }
   searchLimit = 150; render(); });
-$('addBtn').onclick = () => tab === 'leave' ? openLeave(null) : tab === 'notes' ? openEditor(null, {date: today()}, 'note') : openEditor(null, {date: tab === 'cal' || tab === 'home' ? selDate : today()});
+$('addBtn').onclick = () => {
+  openEditor(null, {date: tab === 'cal' || tab === 'home' ? selDate : today()}, tab === 'notes' ? 'note' : undefined);
+  if(tab === 'leave') selectEntryKind('leave');
+};
 document.querySelectorAll('#lvMode button').forEach(b => b.onclick = () => setLvMode(b.dataset.m));
 ['lvType','lvFrom','lvTo','lvDays','lvDate'].forEach(id => $(id).addEventListener('input', lvCalc));
 $('lvFrom').addEventListener('change', () => { $('lvTo').value = $('lvFrom').value; lvCalc(); });   // one day unless an end is picked
@@ -2524,7 +2905,7 @@ $('alBg').onclick = ev => { if(ev.target === $('alBg')) $('alBg').classList.remo
 $('lvCancel').onclick = closeLeave;
 $('lvDel').onclick = deleteLeave;
 $('lvBg').onclick = ev => { if(ev.target === $('lvBg')) closeLeave(); };
-document.querySelectorAll('#fKind button').forEach(b => b.onclick = () => { if(b.dataset.k === 'leave'){ const date = $('fDate').value; closeEditor(); openLeave(null); if(date){ $('lvFrom').value = date; $('lvTo').value = date; } return; } setKind(b.dataset.k); if(!editing && !paidTouched){ if(b.dataset.k === 'reminder') setCheck('fPaid', false); else autoPaid(); } if(!editing) setTimeout(() => $('fDesc').focus(), 30); });
+document.querySelectorAll('#fKind button').forEach(b => b.onclick = () => selectEntryKind(b.dataset.k));
 // New entry: an amount on a past/today date means it's already paid; no amount means a to-do reminder.
 let paidTouched = false;
 const autoPaid = () => { if(!editing && !paidTouched) setCheck('fPaid', $('fSum').value.trim() !== '' && $('fDate').value <= today()); };
@@ -2533,11 +2914,21 @@ $('fDate').onchange = autoPaid;
 $('fPaidL').onclick = ev => { ev.preventDefault(); paidTouched = true; setCheck('fPaid', !$('fPaid').dataset.on); };
 $('cancelBtn').onclick = closeEditor;
 $('dupBtn').onclick = duplicateEntry;
-$('fTimeClr').onclick = () => { $('fTime').value = ''; };
+$('fTime').addEventListener('input',refreshAlert);
+$('fTime').addEventListener('change',refreshAlert);
+$('fTimeClr').onclick = () => { $('fTime').value = ''; refreshAlert(); };
+$('fNotifyL').onclick=()=>{
+  if(!$('fTime').value)return;
+  if(draftAlert==='off')draftAlert=lastAlert;
+  else{lastAlert=draftAlert;draftAlert='off';}
+  refreshAlert();
+};
+document.querySelectorAll('#fNotifySeg button').forEach(b=>b.onclick=()=>{draftAlert=lastAlert=b.dataset.alert;refreshAlert();});
 $('delBtn').onclick = del;
 $('editForm').onsubmit = save;
 $('editBg').onclick = ev => { if(ev.target === $('editBg')) closeEditor(); };
 $('settingsBtn').onclick = () => setTab('settings');
+$('notifySettings').onclick=()=>{if(window.Android && window.Android.openNotificationSettings)window.Android.openNotificationSettings();};
 $('brandVer').textContent = $('aboutVer').textContent = APP_VERSION; $('aboutBy').textContent = T(APP_AUTHOR);
 $('brandBtn').onclick = () => { if(tab === 'home') window.scrollTo({top: 0, behavior: 'smooth'}); else setTab('home'); };
 document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => setTab(b.dataset.go));
@@ -2547,7 +2938,8 @@ document.querySelectorAll('#themeSeg button').forEach(b => b.onclick = () => { c
 if(window.matchMedia) try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme); } catch(e){}
 $('syncLoad').onclick = syncLoad; $('syncKeep').onclick = syncKeep;
 document.addEventListener('visibilitychange', syncCheck); window.addEventListener('focus', syncCheck);
-if(DESK){ $('deskOpen').onclick = deskOpen; $('deskNew').onclick = deskNew; $('deskUnlink').onclick = deskUnlink; $('deskAllow').onclick = deskAllow; deskStart(); }
+if(SRV){ srvPing(); setInterval(srvPing, 60000); document.addEventListener('visibilitychange', () => { if(!document.hidden) srvPing(); }); }
+if(DESK){ $('deskFolder').onclick = deskFolder; $('deskOpen').onclick = deskOpen; $('deskNew').onclick = ()=>deskNew(); $('deskUnlink').onclick = ()=>deskUnlink(); $('deskAllow').onclick = ()=>deskAllow(); $('deskBackupNew').onclick=()=>deskNew('backup');$('deskBackupAllow').onclick=()=>deskAllow('backup');$('deskBackupSave').onclick=()=>deskWrite(true,true);$('deskBackupStop').onclick=()=>deskUnlink('backup');$('deskCheckNow').onclick=deskCheck;deskStarting=deskStart(); }
 setTimeout(syncCheck, 800);
 $('cloudPick').onclick = () => { cloudOpening = false; if(window.Android && window.Android.pickCloud) window.Android.pickCloud(); else toast(T('Spreadsheet saving works in the Android app.')); };
 $('cloudStop').onclick = () => { if(window.Android && window.Android.clearCloud) window.Android.clearCloud(); cloud = {on:false, name:'', prov:'', saved:null, error:false}; store.set('cloud', cloud); updateFileInfo(); toast(T('Cloud copy stopped')); };
@@ -2563,7 +2955,7 @@ $('impReplace').onclick = () => applyImport(true);
 $('impAdd').onclick = () => applyImport(false);
 $('impCancel').onclick = closeImport;
 $('impBg').onclick = ev => { if(ev.target === $('impBg')) closeImport(); };
-$('backBtn').onclick = () => setTab(setTab.back || 'home');
+$('backBtn').onclick = () => setTab(setTab.back || 'home',true);
 // On a computer: the browser's Back, the mouse's back button and Alt+← do what Android's back does;
 // Esc closes a form. A history step is added only while there is something to go back from.
 if(!window.Android){
@@ -2575,12 +2967,14 @@ if(!window.Android){
   document.addEventListener('keydown', ev => { if(ev.key === 'Escape' && needsBack()){ ev.preventDefault(); if(armed) history.back(); else window.onAndroidBack(); } });
 }
 window.onAndroidBack = function(){
+  if($('pickBg').classList.contains('open')){ closePicker(); return true; }   // the options sheet sits above every form
   if($('alBg').classList.contains('open')){ $('alBg').classList.remove('open'); return true; }
   if($('lvBg').classList.contains('open')){ closeLeave(); return true; }
+  if($('syncBg').classList.contains('open')) return true; // require an explicit conflict choice; Back must not overwrite
   if($('impBg').classList.contains('open')){ closeImport(); return true; }
   if($('kindBg').classList.contains('open')){ closeKindMenu(); return true; }
   if($('editBg').classList.contains('open')){ closeEditor(); return true; }
-  if(tab !== 'home'){ setTab(['exp', 'todo', 'leave', 'notes', 'search', 'settings'].includes(tab) ? (setTab.back || 'more') : 'home'); return true; }   // back: to the home page, then out of the app
+  if(tab !== 'home'){ setTab(['exp', 'todo', 'leave', 'notes', 'search', 'settings'].includes(tab) ? (setTab.back || 'more') : 'home',true); return true; }   // back: to the home page, then out of the app
   return false;
 };
 window.onAndroidPermission = function(){ if(items.length) writeFile(false); };
@@ -2595,6 +2989,7 @@ function goToday(){
 }
 document.addEventListener('visibilitychange', () => {
   if(document.hidden){ hiddenAt = Date.now(); hiddenDay = today(); return; }
+  syncReminders();
   applyTheme();   // the phone may have switched between light and dark meanwhile
   const away = Date.now() - hiddenAt > 5 * 60e3 || today() !== hiddenDay;
   if(away && !document.querySelector('.sheet-bg.open')) goToday(); else render();
@@ -2602,9 +2997,8 @@ document.addEventListener('visibilitychange', () => {
 });
 
 
-function desktopActive(){
- return !window.Android && document.documentElement.classList.contains('desktop-ui') && matchMedia('(min-width:800px)').matches;
-}
+function desktopActive(){return !window.Android && cfg.layout!=='mobile' && matchMedia(cfg.layout==='desktop'?'(min-width:720px)':'(min-width:800px)').matches;}
+function applyDesktopLayout(){document.documentElement.classList.toggle('desktop-ui',desktopActive());document.querySelectorAll('#layoutSeg button').forEach(b=>selectButton(b,b.dataset.layout===(cfg.layout||'auto')));$('layoutHint').textContent=cfg.layout==='desktop'&&!desktopActive()?T('Desktop layout needs at least 720 px.'):'';}
 function syncDesktopNav(){
  const nav=document.querySelector('.tabs');
  const more=nav.querySelector('[data-tab=more]');
@@ -2614,7 +3008,7 @@ function syncDesktopNav(){
 }
 function desktopNav(){
  if(window.Android)return;
- document.documentElement.classList.add('desktop-ui');
+ applyDesktopLayout();
  const nav=document.querySelector('.tabs');
  const brand=document.createElement('button');brand.type='button';brand.className='desktop-brand desktop-nav-only';
  const img=document.createElement('img');img.src=$('brandBtn').querySelector('img').src;img.alt='';
@@ -2650,22 +3044,28 @@ function desktopNav(){
   if(!desktopActive() || document.querySelector('.sheet-bg.open') || ev.altKey || ev.shiftKey || ev.key.toLowerCase()!=='f' || !(mac ? ev.metaKey&&!ev.ctrlKey : ev.ctrlKey&&!ev.metaKey))return;
   ev.preventDefault();if(tab!=='find')setTab('find');input.focus();input.select();
  });
- const mq=matchMedia('(min-width:800px)');
- mq.addEventListener('change',()=>{
-  syncDesktopNav();
+ const mq=matchMedia('(min-width:800px)'),min=matchMedia('(min-width:720px)');
+ const updateLayout=()=>{
+  applyDesktopLayout();syncDesktopNav();
   if(tab==='find'){
    if(desktopActive() && document.activeElement===$('gq'))input.focus();
    else if(!desktopActive() && document.activeElement===input)$('gq').focus();
   }
   if(desktopActive() && tab==='more')setTab('home');
- });
+ };
+ mq.addEventListener('change',updateLayout);min.addEventListener('change',updateLayout);
+ document.querySelectorAll('#layoutSeg button').forEach(b=>b.onclick=()=>{cfg.layout=b.dataset.layout;store.set('cfg',cfg);updateLayout();render();});
  syncDesktopNav();
 }
 
-// Published web distribution check. Informational only: never download, install,
-// reload or transmit workbook data. Android requires a separate native adapter.
-const UPDATE_URL = 'https://d-grigoropoulos.github.io/calendarium-releases/web-build.json';
-let updateBusy = false, updateState = '', updateVersion = '';
+// Only query public release metadata. Never fetch packages or send workbook data.
+const UPDATE_TARGET = 'Web';
+const UPDATE_URL = 'https://api.github.com/repos/d-grigoropoulos/calendarium-releases/releases?per_page=100';
+// The Android app checks too (Canon: application updates) and installs through Android's own installer.
+const UPDATE_PLATFORM = window.Android ? 'Android' : UPDATE_TARGET;
+const UPDATE_CACHE = 'stableRelease:' + UPDATE_PLATFORM + ':' + APP_VERSION;
+const UPDATE_DOWNLOADS = 'https://github.com/d-grigoropoulos/calendarium-releases/releases/download/';
+let updateBusy = false, updateState = '', updateVersion = '', updateApk = '', updateStaged = '';
 function versionParts(v){
   if(typeof v !== 'string' || !/^(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})$/.test(v)) return null;
   return v.split('.').map(Number);
@@ -2674,43 +3074,288 @@ function newerVersion(a,b){
   const x = versionParts(a), y = versionParts(b);
   return !!x && !!y && (x[0]>y[0] || (x[0]===y[0] && x[1]>y[1]));
 }
+function compatibleRelease(releases, target, current){
+  if(!Array.isArray(releases) || !versionParts(current)) throw Error('Invalid release data');
+  let best = current, apk = '';
+  const ext = target === 'Android' ? '.apk' : '.zip';
+  for(const release of releases){
+    const tag = release && release.tag_name;
+    if(!newerVersion(tag,best) || release.draft!==false || release.prerelease!==false ||
+       typeof release.published_at!=="string" || !Number.isFinite(Date.parse(release.published_at)) || !Array.isArray(release.assets)) continue;
+    const prefix = 'Calendarium-'+tag+'-'+target+'-';
+    const asset = release.assets.find(a => a && a.state==='uploaded' && Number.isSafeInteger(a.size) && a.size>0 &&
+      typeof a.digest==='string' && /^sha256:[a-f0-9]{64}$/.test(a.digest) &&
+      a.name===prefix+a.digest.slice(7,23)+ext);
+    if(asset){ best=tag; apk = target==='Android' ? UPDATE_DOWNLOADS+encodeURIComponent(tag)+'/'+encodeURIComponent(asset.name) : ''; }
+  }
+  updateApk = best===current ? '' : apk;
+  return best===current ? '' : best;
+}
 function renderUpdateStatus(){
-  $('updateStatus').textContent = updateState ? T(updateState, {version:updateVersion}) : '';
-  $('updateLinkRow').classList.toggle('hidden', updateState !== 'Version {version} is available');
+  $('updateStatus').textContent = updateStaged
+    ? T('Version {version} is downloaded and checked. To install it, close Calendarium and copy the three files from Update\\Calendarium-{version} into this folder.', {version:updateStaged})
+    : updateState ? T(updateState, {version:updateVersion}) : '';
+  $('updateLinkRow').classList.toggle('hidden', !updateVersion);
+  if(updateVersion) $('updateLink').href = window.Android && updateApk ? updateApk : 'https://github.com/d-grigoropoulos/calendarium-releases/releases/tag/'+updateVersion;
+  else $('updateLink').removeAttribute('href');
+  $('updateLink').textContent = T(window.Android && updateApk ? 'Download and install' : 'View release');
   $('updateCheck').disabled = updateBusy;
 }
+function showUpdateResult(version){
+  updateVersion = newerVersion(version,APP_VERSION) ? version : '';
+  updateState = updateVersion ? 'Version {version} is available' :
+    version==='' ? 'No newer compatible release found' : 'Update information unavailable';
+}
 async function checkWebUpdate(manual=false){
-  if(window.Android || updateBusy) return;
-  const previous = store.get('webUpdateCheck', null), now = Date.now();
+  if(updateBusy) return;
+  const previous = store.get(UPDATE_CACHE, null), now = Date.now();
   if(!manual && previous && Number.isFinite(previous.at) && previous.at<=now && now-previous.at<6*60*60*1000){
-    if(newerVersion(previous.version,APP_VERSION)){
-      updateState='Version {version} is available'; updateVersion=previous.version; renderUpdateStatus();
-    }
+    updateApk = typeof previous.apk==='string' && previous.apk.startsWith(UPDATE_DOWNLOADS) ? previous.apk : '';
+    showUpdateResult(previous.version);
+    renderUpdateStatus();
     return;
   }
   updateBusy=true; updateState='Checking for updates…'; updateVersion=''; renderUpdateStatus();
   const controller = new AbortController();
   const timer = setTimeout(()=>controller.abort(),6000);
+  let version = null;
   try{
     const response=await fetch(UPDATE_URL,{cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:controller.signal});
     if(!response.ok) throw Error('HTTP '+response.status);
     const raw=await response.text();
-    if(raw.length>32768) throw Error('Unexpected metadata size');
-    const info=JSON.parse(raw);
-    if(info.application!=='Calendarium' || info.target!=='Web' || info.channel!=='development' ||
-       !versionParts(info.version) || !info.files || !/^[a-f0-9]{64}$/.test(info.files['Calendarium.html']||'')) throw Error('Unexpected metadata');
-    updateVersion=info.version;
-    store.set('webUpdateCheck',{at:now,version:info.version});
-    updateState=newerVersion(info.version,APP_VERSION)?'Version {version} is available':'No newer web version';
-    if(!manual && newerVersion(info.version,APP_VERSION) && !document.querySelector('.sheet-bg.open')) toast(T(updateState,{version:info.version}));
+    if(raw.length>4194304) throw Error('Unexpected metadata size');
+    version=compatibleRelease(JSON.parse(raw),UPDATE_PLATFORM,APP_VERSION);
   }catch(e){
-    // Offline and unpublished metadata are normal; don't interrupt the app.
-    store.set('webUpdateCheck',{at:now,version:null});
-    updateState='Update information unavailable';
+    // Offline or unavailable. Manual retry bypasses the launch throttle.
   }finally{
-    clearTimeout(timer); updateBusy=false; renderUpdateStatus();
+    clearTimeout(timer);
+    store.set(UPDATE_CACHE,{at:now,version,apk:updateApk});
+    showUpdateResult(version);
+    updateBusy=false; renderUpdateStatus();
   }
+  if(!manual && updateVersion && !document.querySelector('.sheet-bg.open')) toast(T(updateState,{version:updateVersion}));
 }
+// ---------- autofill: the most frequent earlier entries ----------
+// While a text box has focus, up to three earlier values are offered below it, one per line: the most frequent first,
+// then the most recent. Typing narrows them to values with a word that starts with what was typed (case and Greek
+// accents ignored). Choosing one only fills the box (plus, for a description, an empty account or location with the
+// value most often used with it); nothing is saved until Save.
+function ranked(pairs){   // [[value, date], …] → [{v, n, last}] most frequent first, then most recent
+  const m = new Map();
+  pairs.forEach(([v, d]) => { v = String(v || '').trim(); if(!v) return; const k = fold(v), e = m.get(k) || {v, n: 0, last: ''};
+    e.n++; if(String(d || '') >= e.last){ e.last = String(d || ''); e.v = v; } m.set(k, e); });
+  return [...m.values()].sort((a, b) => b.n - a.n || (a.last < b.last ? 1 : a.last > b.last ? -1 : 0));
+}
+let acHidden = store.get('acHidden', {});   // per field: values removed from suggestions on this device (entries themselves stay)
+const acIsHidden = (id, v) => (acHidden[id] || []).includes(fold(v).trim());
+const mostUsedWith = (key, val, field) => { const f = fold(val), r = ranked(items.filter(x => fold(x[key]) === f).map(x => [x[field], x.date])); return r.length ? r[0].v : ''; };
+function autofill(input, source, after){
+  input.setAttribute('autocomplete', 'off');
+  const row = input.closest('.frow'), box = document.createElement('div');
+  box.className = 'ac hidden'; box.setAttribute('role', 'listbox'); box.setAttribute('aria-label', T('Earlier entries'));
+  row.after(box);
+  let sel = -1;
+  const hide = () => { box.classList.add('hidden'); sel = -1; };
+  const mark = () => [...box.children].forEach((b, i) => { b.classList.toggle('sel', i === sel); b.setAttribute('aria-selected', String(i === sel)); });
+  const show = () => {
+    const q = fold(input.value).trim(), all = ranked(source());
+    const hit = all.filter(e => { const f = fold(e.v); return f !== q && !acIsHidden(input.id, e.v) && (!q || f.startsWith(q) || f.split(/\s+/).some(w => w.startsWith(q))); }).slice(0, 5);
+    box.innerHTML = ''; sel = -1;
+    hit.forEach(e => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'frow ac-opt'; b.setAttribute('role', 'option');
+      b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span></span>';
+      b.querySelector('span').textContent = e.v;
+      const x = document.createElement('span'); x.className = 'ac-x'; x.setAttribute('role', 'button'); x.setAttribute('aria-label', T('Remove suggestion') + ': ' + e.v); x.textContent = '×';
+      x.onclick = ev => { ev.stopPropagation(); const k = fold(e.v).trim(); (acHidden[input.id] = acHidden[input.id] || []).push(k); store.set('acHidden', acHidden); show(); };
+      b.appendChild(x);
+      b.onpointerdown = ev => ev.preventDefault();   // keep the keyboard open while choosing
+      b.onclick = () => { input.value = e.v; input.dispatchEvent(new Event('input', {bubbles: true})); input.dispatchEvent(new Event('change', {bubbles: true})); hide(); if(after) after(e.v); };
+      box.appendChild(b);
+    });
+    box.classList.toggle('hidden', !hit.length || row.classList.contains('hidden') || row.offsetParent === null);
+  };
+  input.addEventListener('focus', show); input.addEventListener('input', show);
+  input.addEventListener('blur', () => setTimeout(hide, 120));
+  input.addEventListener('keydown', ev => {
+    if(box.classList.contains('hidden')) return;
+    const n = box.children.length;
+    if(ev.key === 'Escape'){ ev.stopPropagation(); hide(); }
+    else if(ev.key === 'ArrowDown' || ev.key === 'ArrowUp'){ ev.preventDefault(); sel = ev.key === 'ArrowDown' ? (sel + 1) % n : (sel <= 0 ? n - 1 : sel - 1); mark(); }
+    else if(ev.key === 'Enter' && n){ ev.preventDefault(); box.children[sel < 0 ? 0 : sel].click(); }   // Enter fills the box; it never saves the form
+  });
+}
+const kindNow = () => (($('fKind').querySelector('.on') || {}).dataset || {}).k || '';
+const sameUse = x => { const k = kindNow(); return k === 'reminder' ? x.kind === 'reminder' : (k === 'expense' || k === 'income') ? (x.kind === 'expense' || x.kind === 'income') : true; };
+const fillIfEmpty = (el, v) => { if(v && !el.value){ el.value = v; el.dispatchEvent(new Event('input', {bubbles: true})); el.dispatchEvent(new Event('change', {bubbles: true})); } };
+autofill($('fDesc'), () => items.filter(sameUse).map(x => [x.description, x.date]), v => {
+  const k = kindNow();
+  if(k === 'expense' || k === 'income') fillIfEmpty($('fAcc'), mostUsedWith('description', v, 'account'));
+  if(k === 'reminder') fillIfEmpty($('fPlace'), mostUsedWith('description', v, 'place'));
+});
+autofill($('lvNote'), () => leaves.map(x => [x.note, x.date]));
+// Location keeps the platform's own address autofill (autocomplete="street-address") instead of a second list.
+$('clearSuggest').onclick = () => {
+  const before = JSON.stringify(acHidden), all = {};
+  [['fDesc', items.map(x => x.description)], ['lvNote', leaves.map(x => x.note)]].forEach(([id, vs]) => { all[id] = [...new Set(vs.filter(Boolean).map(v => fold(v).trim()))]; });
+  acHidden = all; store.set('acHidden', acHidden);
+  const t = $('toast'); t.innerHTML = `<span>${esc(T('Suggestions cleared'))}</span><button type="button" id="undoBtn">${esc(T('Undo'))}</button>`;
+  t.className = 'toast show with-undo';
+  $('undoBtn').onclick = () => { acHidden = JSON.parse(before); store.set('acHidden', acHidden); toast(T('Undone')); };
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.className = 'toast', 6000);
+};
+
+// ---------- one option per line ----------
+// Every multiple choice is a row that shows its value. The row opens one sheet that lists the options one per line.
+// The original buttons, inputs and selects stay in the page, hidden; choosing an option presses or fills them,
+// so their handlers, drafts, saved settings and workbook columns behave exactly as before.
+const pickRows = [];
+const setTxt = (el, v) => { if(el.textContent !== v) el.textContent = v; };
+const setAttr = (el, a, v) => { if(el.getAttribute(a) !== v) el.setAttribute(a, v); };
+let pickReturn = null, pickAdd = null;
+function closePicker(){
+  $('pickBg').classList.remove('open'); $('pickNewG').classList.add('hidden'); pickAdd = null;
+  if(pickReturn && pickReturn.focus) try{ pickReturn.focus({preventScroll: true}); }catch(e){}
+  pickReturn = null;
+}
+// opts: [{label, sub, icon, kind, on, pick()}]; add: {label, value, pick(text)} for a "New…" line with a text field
+function openPicker(title, opts, from, add){
+  pickReturn = from || null; pickAdd = add || null;
+  $('pickTitle').textContent = title;
+  const L = $('pickList'); L.innerHTML = '';
+  const line = (o, cls) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'frow pick-opt' + (cls ? ' ' + cls : '') + (o.on ? ' on' : '');
+    if(!cls){ b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(!!o.on)); }
+    if(o.icon){ const i = document.createElement('span'); i.className = 'pick-ic' + (o.kind ? ' k-' + o.kind : ''); i.appendChild(o.icon.cloneNode(true)); b.appendChild(i); }
+    const t = document.createElement('span'); t.className = 'pick-l'; t.textContent = o.label;
+    if(o.sub){ const s = document.createElement('small'); s.textContent = o.sub; t.appendChild(s); }
+    b.appendChild(t);
+    const r = document.createElement('span'); r.className = 'pick-rad'; r.setAttribute('aria-hidden', 'true'); b.appendChild(r);
+    L.appendChild(b); return b;
+  };
+  opts.forEach(o => { line(o).onclick = () => { closePicker(); o.pick(); }; });
+  if(add){
+    const showNew = () => { $('pickNewG').classList.remove('hidden'); const n = L.querySelector('.pick-new'); if(n) n.classList.add('hidden'); $('pickNew').value = add.value || ''; $('pickNew').placeholder = add.placeholder || ''; $('pickNew').focus(); };
+    const nl = line({label: add.label}, 'pick-new'); nl.onclick = showNew; L.prepend(nl);   // first line, so it is in reach however long the list grows
+    if(!opts.length) setTimeout(showNew, 0);
+  }
+  $('pickBg').classList.add('open');
+  const cur = L.querySelector('.on') || L.firstChild;
+  if(cur && !(add && !opts.length)) try{ cur.focus({preventScroll: true}); }catch(e){}
+}
+function pickAddDone(){
+  const v = $('pickNew').value.trim(), a = pickAdd; if(!v || !a) return;
+  closePicker(); a.pick(v);
+}
+$('pickNewOk').onclick = pickAddDone;
+$('pickNew').onkeydown = ev => { if(ev.key === 'Enter'){ ev.preventDefault(); pickAddDone(); } };
+$('pickCancel').onclick = closePicker;
+$('pickBg').onclick = ev => { if(ev.target === $('pickBg')) closePicker(); };
+const pickRefresh = () => pickRows.forEach(f => { try{ f(); }catch(e){} });
+const watch = (el, f) => new MutationObserver(f).observe(el, {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'aria-pressed', 'aria-checked', 'disabled', 'placeholder', 'hidden']});
+// the row: an existing settings row (host), or a new line in a form group
+function pickRowEl(name, host){
+  if(host){
+    host.classList.add('pick-host'); host.setAttribute('role', 'button'); host.tabIndex = 0;
+    const v = document.createElement('span'); v.className = 'pick-v'; v.innerHTML = '<span class="pick-t"></span><span class="chev" aria-hidden="true">›</span>';
+    const g = host.querySelector('.gname'); g.after(v);
+    host.onkeydown = ev => { if(ev.target === host && (ev.key === 'Enter' || ev.key === ' ')){ ev.preventDefault(); host.click(); } };
+    return {row: host, val: v.querySelector('.pick-t'), box: v, setName: () => {}};
+  }
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'frow pick-row';
+  b.innerHTML = '<span class="pick-n"></span><span class="pick-v"><span class="pick-t"></span><span class="chev" aria-hidden="true">›</span></span>';
+  const setName = () => setTxt(b.querySelector('.pick-n'), name());
+  return {row: b, val: b.querySelector('.pick-t'), box: b.querySelector('.pick-v'), setName};
+}
+const btnText = b => ((b.querySelector('.entry-kind-label') || b).textContent || '').trim();
+const isOn = b => b.classList.contains('on') || b.getAttribute('aria-pressed') === 'true';
+const shown = b => !b.classList.contains('hidden') && !b.hidden;
+// a group of buttons where one is selected (segments, filters, entry types)
+function pickButtons(group, name, place){
+  const r = pickRowEl(name, place.host);
+  if(!place.host){ if(place.wrap){ const g = document.createElement('div'); g.className = 'group pick-g'; g.appendChild(r.row); place.at(g); } else place.at(r.row); }
+  group.classList.add('pick-src');
+  const opts = () => [...group.querySelectorAll('button')].filter(shown);
+  const refresh = () => {
+    r.setName(); const all = opts(), cur = all.find(isOn);
+    setTxt(r.val, cur ? btnText(cur) : '');
+    r.row.classList.toggle('hidden', all.length < 2);
+    setAttr(r.row, 'aria-label', name() + ': ' + r.val.textContent);
+  };
+  r.row.onclick = ev => {
+    if(group.contains(ev.target)) return;   // a hidden option pressed by the sheet bubbles up to its settings row
+    openPicker(name(), opts().map(b => ({label: btnText(b), icon: b.querySelector('svg'), kind: b.dataset.k || b.dataset.set, on: isOn(b), pick: () => b.click()})), r.row);
+  };
+  watch(group, refresh); pickRows.push(refresh); refresh();
+  return r;
+}
+// a text field with suggestions (account, leave type): choose one, or add a new one
+function pickText(input, list, name, opts){
+  const fr = input.closest('.frow'); input.classList.add('pick-src');
+  fr.classList.add('pick-row'); fr.setAttribute('role', 'button'); fr.tabIndex = 0;
+  const v = document.createElement('span'); v.className = 'pick-v'; v.innerHTML = '<span class="pick-t"></span><span class="chev" aria-hidden="true">›</span>';
+  fr.appendChild(v); const t = v.querySelector('.pick-t');
+  const label = fr.querySelector('label'); if(label){ label.removeAttribute('for'); label.classList.add('pick-n'); }
+  const refresh = () => {
+    setTxt(t, input.value || input.getAttribute('placeholder') || '');
+    v.classList.toggle('empty', !input.value);
+    setAttr(fr, 'aria-label', name() + ': ' + t.textContent);
+  };
+  const set = val => { input.value = val; input.dispatchEvent(new Event('input', {bubbles: true})); input.dispatchEvent(new Event('change', {bubbles: true})); refresh(); };
+  const open = () => {
+    let vals = [...new Set([...$(list).options].map(o => o.value).filter(Boolean))];
+    if(opts.rank){ const order = opts.rank().map(e => fold(e.v)); const at = v => { const i = order.indexOf(fold(v)); return i < 0 ? 1e9 : i; }; vals.sort((a, b) => at(a) - at(b)); }   // most used first
+    if(input.value && !vals.includes(input.value)) vals.unshift(input.value);
+    const o = vals.map(x => ({label: x, on: x === input.value, pick: () => set(x)}));
+    if(opts.none) o.unshift({label: T('None'), on: !input.value, pick: () => set('')});
+    openPicker(name(), o, fr, {label: T('New…'), placeholder: input.getAttribute('placeholder') === T('Optional') ? '' : input.getAttribute('placeholder'), pick: set});
+  };
+  fr.onclick = open;
+  fr.onkeydown = ev => { if(ev.target === fr && (ev.key === 'Enter' || ev.key === ' ')){ ev.preventDefault(); open(); } };
+  input.addEventListener('input', refresh); watch(input, refresh); pickRows.push(refresh); refresh();
+}
+// a native select (Search → Account)
+function pickSelect(sel, name){
+  sel.classList.add('pick-src');
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'inp pick-sel';
+  b.innerHTML = '<span class="pick-t"></span><span class="chev" aria-hidden="true">›</span>'; sel.after(b);
+  const lab = document.querySelector('label[for="' + sel.id + '"]'); if(lab){ lab.removeAttribute('for'); lab.onclick = () => b.click(); }
+  const refresh = () => { const o = sel.options[sel.selectedIndex]; b.querySelector('.pick-t').textContent = o ? o.textContent : ''; b.setAttribute('aria-label', name() + ': ' + (o ? o.textContent : '')); };
+  b.onclick = () => openPicker(name(), [...sel.options].map(o => ({label: o.textContent, on: o.selected, pick: () => { sel.value = o.value; sel.dispatchEvent(new Event('change', {bubbles: true})); refresh(); }})), b);
+  watch(sel, refresh); sel.addEventListener('change', refresh); pickRows.push(refresh); refresh();
+}
+(function setupPickers(){
+  // Settings
+  pickButtons($('langSeg'), () => T('Language'), {host: $('langSeg').closest('.grow')});
+  pickButtons($('themeSeg'), () => T('Appearance'), {host: $('themeSeg').closest('.grow')});
+  pickButtons($('layoutSeg'), () => T('Layout'), {host: $('layoutSeg').closest('.grow')});
+  // New entry: type (the row lives in #fKindRow, which moves into the leave form with it)
+  pickButtons($('fKind'), () => T('Entry type'), {wrap: true, at: g => $('fKindRow').appendChild(g)});
+  // Leave: take or add days
+  pickButtons($('lvMode'), () => T('Action'), {wrap: true, at: g => $('lvMode').after(g)});
+  // Filters on Expenses, To-do, Notes and Leave, and the Search page
+  [...document.querySelectorAll('.fbar .chips'), $('searchChips')].forEach(c => pickButtons(c, () => T('Show'), {at: r => { r.classList.add('pick-filter'); c.before(r); }}));
+  pickSelect($('qAcc'), () => T('Account'));
+  // Account and leave type: existing names, or a new one
+  pickText($('fAcc'), 'accOptions', () => T('Account'), {none: true, rank: () => ranked(items.map(x => [x.account, x.date]))});
+  pickText($('lvType'), 'lvTypes', () => T('Type'), {rank: () => ranked(leaves.map(x => [x.type, x.date]))});
+  // Notification: one line each for Off, With sound and Silent; without a time the row is disabled, as before
+  const nr = pickRowEl(() => T('Notification')); $('fNotifyGroup').prepend(nr.row);
+  const nOpts = () => [{k: 'off', label: T('Off')}, {k: 'sound', label: T('With sound')}, {k: 'silent', label: T('Silent')}];
+  const nCur = () => $('fNotifyL').getAttribute('aria-checked') === 'true' ? (($('fNotifySeg').querySelector('[aria-pressed=true]') || {}).dataset || {}).alert || 'sound' : 'off';
+  const nRefresh = () => {
+    nr.setName(); const c = nOpts().find(o => o.k === nCur());
+    setTxt(nr.val, c.label); if(nr.row.disabled !== $('fNotifyL').disabled) nr.row.disabled = $('fNotifyL').disabled;
+    setAttr(nr.row, 'aria-label', T('Notification') + ': ' + c.label);
+  };
+  nr.row.onclick = () => openPicker(T('Notification'), nOpts().map(o => ({label: o.label, on: o.k === nCur(), pick: () => {
+    if(o.k === 'off'){ if(nCur() !== 'off') $('fNotifyL').click(); }
+    else $('fNotifySeg').querySelector('[data-alert="' + o.k + '"]').click();
+  }})), nr.row);
+  watch($('fNotifyL'), nRefresh); watch($('fNotifySeg'), nRefresh); pickRows.push(nRefresh); nRefresh();
+  // forms fill their fields when they open: show the current values then
+  document.querySelectorAll('.sheet-bg').forEach(s => new MutationObserver(pickRefresh).observe(s, {attributes: true, attributeFilter: ['class']}));
+})();
+
 // ---------- start ----------
 desktopNav(); translatePage(); setTitles();
 syncWidget();
@@ -2728,7 +3373,25 @@ if(imported){ persist(); setTimeout(() => toast(T('Loaded {n} entries from your 
 render();
 if(!imported && items.length && (!fileState.saved || fileState.error || !store.get('xlsxV2', false))) writeFile(false);
 store.set('xlsxV2', true);
-if(!window.Android){ $('updatePanel').classList.remove('hidden'); $('updateCheck').onclick=()=>checkWebUpdate(true); checkWebUpdate(); }
+$('updatePanel').classList.remove('hidden'); $('updateCheck').onclick=()=>{ checkWebUpdate(true); checkStagedUpdate(); }; checkWebUpdate();
+// Windows Calendarium folder: the helper downloads and checks a newer version after the window closes (Canon:
+// portable desktop updates). Until that is accepted on Windows, the app only says it is ready and where.
+async function checkStagedUpdate(){
+  if(!SRV) return;
+  try{
+    const r = await srvFetch('/api/update');
+    if(!r.ok) return;
+    const j = await r.json();
+    if(versionParts(j.version) && newerVersion(j.version, APP_VERSION)){ updateStaged = j.version; renderUpdateStatus(); }
+  }catch(e){}
+}
+setTimeout(checkStagedUpdate, 2500);
+// Android: the APK goes to the system (browser download, then Android's installer, where the owner taps Install).
+$('updateLink').onclick = ev => {
+  if(!(window.Android && updateApk && window.Android.openUpdate)) return;
+  ev.preventDefault();
+  try{ window.Android.openUpdate(updateApk); }catch(e){ toast(T('Update information unavailable'), true); }
+};
 })();
 </script>
 <script>if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});</script></body>

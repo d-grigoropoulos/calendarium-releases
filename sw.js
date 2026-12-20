@@ -1,6 +1,6 @@
-// Keeps the app working offline. The cache name changes with every build, so a new version replaces the old.
-const CACHE = 'calendarium-2.3-ef2fc5ae6c', FILES = ["./", "apple-touch-icon.png", "fflate.js", "i18n.js", "icon-192.png", "icon-512.png", "icon-mask-192.png", "icon-mask-512.png", "icon96.png", "index.html", "manifest.webmanifest", "seed.js", "fonts/LICENSE.txt", "fonts/notosans-sc-400.woff2", "fonts/notosans-sc-500.woff2", "fonts/notosans-sc-600.woff2", "fonts/notosans-sc-700.woff2"];
-self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
+// Keeps the app working offline. The new shell waits for all old/app windows to close; never update during an edit.
+const CACHE = 'calendarium-2.14-51a4201f4d', FILES = ["./", "apple-touch-icon.png", "fflate.js", "i18n.js", "icon-192.png", "icon-512.png", "icon-mask-192.png", "icon-mask-512.png", "icon96.png", "index.html", "manifest.webmanifest", "seed.js", "fonts/LICENSE.txt", "fonts/notosans-sc-400.woff2", "fonts/notosans-sc-500.woff2", "fonts/notosans-sc-600.woff2", "fonts/notosans-sc-700.woff2"];
+self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, {cache:'reload'}))))); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('calendarium-') && n !== CACHE).map(n => caches.delete(n))))); self.clients.claim(); });
 // Serve a consistent installed shell; the next service worker installs the new complete set.
 self.addEventListener('fetch', e => {

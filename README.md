@@ -9,7 +9,9 @@ Your entries stay on your computer, in the browser and in the Excel file you cho
 
 `Calendarium.html` is the same app in one file, to run from any folder.
 
-Web version: 2.3
+Web version: 2.14
+
+Every version, with checksums: https://github.com/d-grigoropoulos/calendarium-releases/releases
 
 ## Android
 
