@@ -10,22 +10,27 @@
   --accent:#1f7a55; --accent-ink:#fff; --accent-soft:#dcefe5;
   --exp:#b4472f; --exp-soft:#f8e2dc; --inc:#1f7a55; --inc-soft:#dcefe5; --acc:#7a5a1f; --acc-soft:#f3e8cf;
   --today:#e9b949;
+  --font:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-/* Platform system font; tabular numbers remain available via .num. Historical bundled fonts are retained for compatibility. */
+/* Inter (bundled, Latin and Greek; documented exception to Canon's platform typography in AGENTS.md); tabular numbers remain available via .num. Historical bundled Noto fonts are retained for compatibility. */
+@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-var.woff2) format('woff2')}
 @font-face{font-family:'Noto Sans';font-weight:400;font-display:swap;src:url(fonts/notosans-sc-400.woff2) format('woff2')}
 @font-face{font-family:'Noto Sans';font-weight:500;font-display:swap;src:url(fonts/notosans-sc-500.woff2) format('woff2')}
 @font-face{font-family:'Noto Sans';font-weight:600;font-display:swap;src:url(fonts/notosans-sc-600.woff2) format('woff2')}
 @font-face{font-family:'Noto Sans';font-weight:700;font-display:swap;src:url(fonts/notosans-sc-700.woff2) format('woff2')}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,sans-serif}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 var(--font);font-optical-sizing:auto}
 button,input,select,textarea{font-family:inherit}
+/* Inter's recommended rendering: grayscale smoothing on macOS (no effect elsewhere) and slightly tighter letter-spacing as headings get larger */
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+h1,h2,h3{letter-spacing:-.015em}
 body{padding-bottom:96px}
 button,select{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 .num{font-variant-numeric:tabular-nums}
 .hidden{display:none!important}
 
 header{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 16px 8px;display:flex;align-items:center;gap:8px}
-header h1{font-size:22px;margin:0;flex:1;letter-spacing:-.3px;min-width:0}
+header h1{font-size:22px;margin:0;flex:1;letter-spacing:-.018em;min-width:0}
 header h1 small:empty{display:none}
 header h1 small{display:block;font-size:12px;font-weight:500;color:var(--muted);letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .icon-btn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--ink);flex:none}
@@ -175,7 +180,7 @@ button.group-h.fold{width:100%;text-align:left;font:inherit;font-size:13px;font-
 .lv-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;min-width:0}
 .lv-card small{display:block;font-size:12px;color:var(--muted);line-height:1.3;min-height:2.6em}
 #lvMode button.on{background:var(--lv);color:#fff}
-.lv-card b{display:block;font-size:24px;color:var(--lv);line-height:1.15}
+.lv-card b{display:block;font-size:24px;letter-spacing:-.02em;color:var(--lv);line-height:1.15}
 .lv-card b span{font-size:13px;font-weight:600;color:var(--muted)}
 .lv-card em{font-style:normal;font-size:11.5px;color:var(--muted);display:block}
 .lv-card.zero b{color:var(--muted)}
@@ -253,7 +258,7 @@ body.scrolled .nav-title{opacity:1}
 .nav-text{color:var(--tint);font-size:17px;padding:10px 8px}
 .nav-text.strong{font-weight:600}
 .large-title{padding:0 16px 10px}
-.large-title h1{margin:0;font-size:34px;font-weight:700;letter-spacing:-.4px;line-height:1.15}
+.large-title h1{margin:0;font-size:34px;font-weight:700;letter-spacing:-.022em;line-height:1.15}
 .large-title small{display:block;color:var(--red);font-size:13px;margin-top:2px}
 .large-title small:empty{display:none}
 
@@ -513,7 +518,7 @@ html[data-theme=dark] #langSeg button.on,html[data-theme=dark] #themeSeg button.
 .brand{display:flex;align-items:center;gap:8px;padding:0 6px;font-size:19px;font-weight:700;color:var(--ink)}
 .brand img{width:30px;height:30px}
 /* a discreet top bar: small icon and name on the main pages; a way back inside the sections */
-.brand{gap:9px;padding:0 4px;font-size:19px;font-weight:600;color:var(--ink);letter-spacing:.01em}
+.brand{gap:9px;padding:0 4px;font-size:19px;font-weight:600;color:var(--ink);letter-spacing:-.015em}
 .brand img{width:28px;height:28px}
 .brand .brand-text{display:inline-flex;align-items:baseline;gap:6px;min-width:0;white-space:nowrap} /* common typographic baseline, icon centred independently */
 .brand .brand-ver{font-style:normal;font-size:11.5px;font-weight:400;color:var(--muted);opacity:.8;font-variant-numeric:tabular-nums;letter-spacing:0}
@@ -551,19 +556,19 @@ body.no-title .large-title:has(small:empty){display:none}
 
 /* Desktop presentation only; preserve Android and touch layouts. */
 @media screen and (min-width:720px){
-html.desktop-ui body{max-width:none;margin:0;padding:0 24px 24px 260px;font:13px/1.45 system-ui,-apple-system,sans-serif}
+html.desktop-ui body{max-width:none;margin:0;padding:0 24px 24px 260px;font:13px/1.45 var(--font)}
 html.desktop-ui .navbar{height:42px;background:var(--bg);backdrop-filter:none;padding:0;gap:6px}
 html.desktop-ui .navbar .brand,html.desktop-ui #backBtn,html.desktop-ui #settingsBtn,html.desktop-ui #addBtn{display:none!important}
 html.desktop-ui .tabs{inset:0 auto 0 0;width:236px;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:16px 10px;gap:4px;border:0;border-right:1px solid var(--sep);background:var(--card);overflow:auto;backdrop-filter:none}
-html.desktop-ui .tabs button{flex:none;flex-direction:row;justify-content:flex-start;gap:9px;padding:6px 9px;min-height:32px;border-radius:5px;font:500 13px system-ui}
+html.desktop-ui .tabs button{flex:none;flex-direction:row;justify-content:flex-start;gap:9px;padding:6px 9px;min-height:32px;border-radius:5px;font:500 13px var(--font)}
 html.desktop-ui .tabs button.on{background:var(--accent-soft)!important;color:var(--ink)}
 html.desktop-ui .tabs button svg{width:17px;height:17px;flex:none}
-html.desktop-ui .tabs button:not(.desktop-brand){text-align:left;color:var(--ink);font:500 13px/1.35 system-ui,-apple-system,sans-serif;letter-spacing:normal}
+html.desktop-ui .tabs button:not(.desktop-brand){text-align:left;color:var(--ink);font:500 13px/1.35 var(--font);letter-spacing:normal}
 html.desktop-ui .tabs button:not(.desktop-brand)>span{flex:1;min-width:0;margin:0;font:inherit;color:inherit;text-align:left;overflow:hidden;text-overflow:ellipsis}
 html.desktop-ui .tabs button:focus-visible{outline:2px solid var(--tint);outline-offset:-2px}
 html.desktop-ui .tabs .tbadge{left:auto;right:7px;top:50%;transform:translateY(-50%)}
 html.desktop-ui .tabs button:has(.tbadge:not(.hidden))>span{padding-right:25px}
-html.desktop-ui .tabs .desktop-brand{margin-bottom:10px;font-size:17px;font-weight:500;gap:7px;color:var(--ink);align-items:center}
+html.desktop-ui .tabs .desktop-brand{margin-bottom:10px;font-size:17px;font-weight:500;gap:7px;letter-spacing:-.012em;color:var(--ink);align-items:center}
 html.desktop-ui .desktop-brand .brand-text{display:flex;align-items:baseline;gap:6px;min-width:0}
 html.desktop-ui .desktop-brand img{width:28px;height:28px}
 html.desktop-ui .desktop-brand em{font-size:10px;font-style:normal;color:var(--muted);font-weight:400}
@@ -573,7 +578,7 @@ html.desktop-ui .tabs .desktop-search{display:flex!important;align-items:center;
 html.desktop-ui .desktop-search svg{width:16px;height:16px;color:var(--muted);flex:none}
 html.desktop-ui .desktop-search input{min-width:0;width:100%;flex:1;border:0;background:transparent;color:var(--ink);padding:3px 0!important;outline:none}
 html.desktop-ui .desktop-search:focus-within{outline:2px solid var(--tint);outline-offset:1px}
-html.desktop-ui .desktop-search kbd{font:11px system-ui;color:var(--muted);white-space:nowrap}
+html.desktop-ui .desktop-search kbd{font:11px var(--font);color:var(--muted);white-space:nowrap}
 html.desktop-ui .desktop-search.on{border-color:var(--tint)}
 html.desktop-ui #v-find .gsearch{display:none}
 html.desktop-ui .tabs button svg{color:var(--tint)}
@@ -642,7 +647,7 @@ html.desktop-ui.nav-rail .desktop-search input,html.desktop-ui.nav-rail .desktop
 @media screen and (min-width:720px){
 html.desktop-ui .card:has(>.ledger-wrap){background:none;border:0;border-radius:0;overflow:visible}
 html.desktop-ui .ledger-wrap{border:1px solid var(--line);border-radius:6px;background:var(--card)}
-html.desktop-ui table.ledger{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font:13px/1.3 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)}
+html.desktop-ui table.ledger{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font:13px/1.3 var(--font);font-variant-numeric:tabular-nums;color:var(--ink)}
 html.desktop-ui .ledger th,html.desktop-ui .ledger td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:0 8px;height:28px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;vertical-align:middle}
 html.desktop-ui .ledger tr>:last-child{border-right:0}
 html.desktop-ui .ledger th{position:sticky;top:42px;z-index:2;background:var(--fill);font-weight:600;font-size:12px;color:var(--muted);border-bottom:1px solid var(--sep)}
@@ -1168,7 +1173,7 @@ const store = {
   set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
 };
 // Shown at the bottom of Settings. APP_VERSION is what people see; Android's own version number keeps counting up underneath.
-const APP_VERSION = '26.12.2', APP_AUTHOR = 'Dimitrios Grigoropoulos', APP_YEAR = 2026;
+const APP_VERSION = '26.12.3', APP_AUTHOR = 'Dimitrios Grigoropoulos', APP_YEAR = 2026;
 let cfg = store.get('cfg', {cur:'€'});
 // ---------- light / dark ----------
 // Auto follows the phone (asked from Android, which knows its dark-mode setting); Light and Dark are fixed.
