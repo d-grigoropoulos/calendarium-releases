@@ -18,7 +18,7 @@ Every version, with checksums: https://github.com/d-grigoropoulos/calendarium-re
 **Download:** https://d-grigoropoulos.github.io/calendarium-releases/android/Calendarium.apk
 Open the link on the phone and install it (allow installing from your browser when asked). Updates install over the previous version and keep your entries. Includes a home-screen widget, and saves to `Documents/Calendarium/Calendarium.xlsx`.
 
-Android version: 2.14
+Android version: 26.12.3
 
 Built from the private source; not for commercial use.
 
