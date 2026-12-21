@@ -613,6 +613,75 @@ html.desktop-ui #hMonth{grid-column:2;grid-row:1 / span 2}
 }
 .desktop-nav-only{display:none!important}
 @media screen and (min-width:720px){html.desktop-ui .tabs .desktop-nav-only{display:flex!important}}
+/* Collapsible sidebar (Canon "hiding the sidebar"): the toggle is a round button on the sidebar's edge;
+   collapsed, a rail of icons whose names fade out but stay in the page for screen readers and as tooltips */
+.nav-toggle,.nav-sep{display:none}
+@media screen and (min-width:720px){
+html.desktop-ui .tabs{transition:width .2s ease,padding .2s ease}
+html.desktop-ui body{transition:padding-left .2s ease}
+html.desktop-ui .tabs .nav-ident{display:flex!important;align-items:center;gap:2px;margin-bottom:10px;flex:none}
+html.desktop-ui .tabs .nav-ident .desktop-brand{flex:1;min-width:0;margin-bottom:0}
+html.desktop-ui .nav-toggle{display:grid;place-items:center;position:fixed;z-index:10;top:22px;left:222px;width:28px;height:28px;padding:0;border-radius:50%;border:1px solid var(--sep);background:var(--card);color:var(--muted);box-shadow:0 1px 3px #0002;cursor:pointer;transition:left .2s ease}
+html.desktop-ui .nav-toggle:hover{color:var(--ink);background:var(--bg)}
+html.desktop-ui .nav-toggle:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
+html.desktop-ui .nav-toggle svg{width:16px;height:16px;transition:transform .2s ease}
+html.desktop-ui .tabs button>span,html.desktop-ui .desktop-brand .brand-text,html.desktop-ui .desktop-search input,html.desktop-ui .desktop-search kbd{transition:opacity .2s ease}
+html.desktop-ui .tabs .nav-sep{display:block!important;flex:none;height:1px;min-height:1px;margin:6px 4px;padding:0;background:var(--sep)}
+html.desktop-ui.nav-rail .tabs{width:64px;padding-inline:8px}
+html.desktop-ui.nav-rail body{padding-left:88px}
+html.desktop-ui.nav-rail .toast{left:88px}
+html.desktop-ui.nav-rail .nav-toggle{left:50px}
+html.desktop-ui.nav-rail .nav-toggle svg{transform:rotate(180deg)}
+html.desktop-ui.nav-rail .tabs button{justify-content:center;padding-inline:0;gap:0;position:relative}
+html.desktop-ui.nav-rail .tabs button>span,html.desktop-ui.nav-rail .desktop-brand .brand-text{flex:0 0 0!important;max-width:0;opacity:0;overflow:hidden;padding:0!important;white-space:nowrap}
+html.desktop-ui.nav-rail .tabs .tbadge{right:2px;top:2px;transform:none;min-width:15px;height:15px;padding:0 4px;font-size:10px;line-height:15px}
+html.desktop-ui.nav-rail .tabs .desktop-search{justify-content:center;padding:4px 0;cursor:pointer}
+html.desktop-ui.nav-rail .desktop-search input,html.desktop-ui.nav-rail .desktop-search kbd{opacity:0;width:0;flex:0 0 0;padding:0!important;pointer-events:none}
+}
+/* Desktop sheets (Expenses, To-do, Accounts & search): a spreadsheet grid instead of list rows */
+@media screen and (min-width:720px){
+html.desktop-ui .card:has(>.ledger-wrap){background:none;border:0;border-radius:0;overflow:visible}
+html.desktop-ui .ledger-wrap{border:1px solid var(--line);border-radius:6px;background:var(--card)}
+html.desktop-ui table.ledger{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font:13px/1.3 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)}
+html.desktop-ui .ledger th,html.desktop-ui .ledger td{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:0 8px;height:28px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;vertical-align:middle}
+html.desktop-ui .ledger tr>:last-child{border-right:0}
+html.desktop-ui .ledger th{position:sticky;top:42px;z-index:2;background:var(--fill);font-weight:600;font-size:12px;color:var(--muted);border-bottom:1px solid var(--sep)}
+html.desktop-ui .ledger thead th:first-child{border-top-left-radius:5px} html.desktop-ui .ledger thead th:last-child{border-top-right-radius:5px}
+html.desktop-ui .ledger th button{all:unset;display:block;width:100%;cursor:pointer;text-align:inherit;overflow:hidden;text-overflow:ellipsis}
+html.desktop-ui .ledger th button:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
+html.desktop-ui .ledger th[aria-sort=ascending],html.desktop-ui .ledger th[aria-sort=descending]{color:var(--ink)}
+html.desktop-ui .ledger .n{text-align:right}
+html.desktop-ui .ledger .c{text-align:center}
+html.desktop-ui .ledger .rn{width:40px;padding:0 6px;text-align:right;color:var(--muted);font-size:11px;background:var(--bg)}
+html.desktop-ui .ledger th.rn{background:var(--fill)}
+html.desktop-ui .ledger:not(.acc) thead th:nth-child(2){width:124px}
+html.desktop-ui #accCard:has(.ledger) .section-h>span{display:none}
+html.desktop-ui .ledger:not(.acc) thead th:nth-child(4){width:16%}
+html.desktop-ui .ledger:not(.acc) thead th:nth-child(5){width:56px;text-align:center}
+html.desktop-ui .ledger:not(.acc) thead th:nth-child(6){width:132px}
+html.desktop-ui .ledger:not(.acc) thead th:nth-child(7),html.desktop-ui .ledger:not(.acc) thead th:nth-child(8){width:104px}
+html.desktop-ui .ledger tr.srow,html.desktop-ui .ledger tr.arow{cursor:pointer}
+html.desktop-ui .ledger tbody tr.srow:hover>td:not(.rn),html.desktop-ui .ledger tr.arow:hover>td{background:color-mix(in srgb,var(--tint) 7%,transparent)}
+html.desktop-ui .ledger tr.srow:focus,html.desktop-ui .ledger tr.arow:focus{outline:2px solid var(--tint);outline-offset:-2px}
+html.desktop-ui .ledger tr.arow.on>td{background:var(--accent-soft)}
+html.desktop-ui .ledger td.late{color:var(--red);font-weight:600}
+html.desktop-ui .ledger .tm{color:var(--muted)}
+html.desktop-ui .ledger td.st{color:var(--muted)}
+html.desktop-ui .ledger td.st .check{display:inline-grid;width:16px;height:16px;margin:0 7px -3px 0;border-width:1.5px;vertical-align:baseline}
+html.desktop-ui .ledger td.st .check svg{width:10px;height:10px}
+html.desktop-ui .ledger .place-i{all:unset;cursor:pointer;color:var(--muted);margin-left:4px;vertical-align:-2px}
+html.desktop-ui .ledger .place-i svg{width:13px;height:13px}
+html.desktop-ui .ledger .place-i:focus-visible{outline:2px solid var(--tint)}
+html.desktop-ui .ledger tr.sgroup>td{background:var(--bg);font-weight:600;color:var(--muted)}
+html.desktop-ui .ledger tr.sgroup.late>td{color:var(--red)}
+html.desktop-ui .ledger tfoot td{font-weight:600;background:var(--bg)}
+html.desktop-ui .ledger tfoot tr:first-child td{border-top:3px double var(--muted)}
+html.desktop-ui .ledger tfoot tr:last-child td{border-bottom:0}
+html.desktop-ui .ledger tfoot tr:last-child td:first-child{border-bottom-left-radius:5px} html.desktop-ui .ledger tfoot tr:last-child td:last-child{border-bottom-right-radius:5px}
+html.desktop-ui .ledger.acc tbody tr:last-child td{border-bottom:0}
+html.desktop-ui #accCard .ledger-wrap{border:0;border-radius:0}
+}
+@media (prefers-reduced-motion:reduce){html.desktop-ui .tabs,html.desktop-ui body,html.desktop-ui .nav-toggle,html.desktop-ui .nav-toggle svg,html.desktop-ui .tabs button>span,html.desktop-ui .desktop-brand .brand-text,html.desktop-ui .desktop-search input,html.desktop-ui .desktop-search kbd{transition:none}}
 /* One option per line: each choice is a row showing its value; tapping it opens a sheet that lists one option per line.
    The original controls stay in the page, hidden, and the sheet presses them, so every existing handler, draft and saved value is unchanged. */
 .pick-src,#fNotifyL,#fNotifyModes{display:none!important}
@@ -1099,7 +1168,7 @@ const store = {
   set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
 };
 // Shown at the bottom of Settings. APP_VERSION is what people see; Android's own version number keeps counting up underneath.
-const APP_VERSION = '2.14', APP_AUTHOR = 'Dimitrios Grigoropoulos', APP_YEAR = 2026;
+const APP_VERSION = '26.12.2', APP_AUTHOR = 'Dimitrios Grigoropoulos', APP_YEAR = 2026;
 let cfg = store.get('cfg', {cur:'€'});
 // ---------- light / dark ----------
 // Auto follows the phone (asked from Android, which knows its dark-mode setting); Light and Dark are fixed.
@@ -2040,6 +2109,83 @@ function listByDay(list, limit, withYear){
 const byDateAsc = (a, b) => a.date.localeCompare(b.date) || (a.time || '').localeCompare(b.time || '') || a.id - b.id;
 const byDateDesc = (a, b) => b.date.localeCompare(a.date) || (a.time || '').localeCompare(b.time || '') || a.id - b.id;
 
+// ---------- desktop: lists of entries as a spreadsheet ----------
+// One row per entry, one column per field, as in the workbook; numbers right-aligned, a total row,
+// headers that sort (click again to reverse, a third time back to the date order). Rows open the
+// editor like the list rows do; the status cell ticks paid/done. Phones keep the list (listByDay).
+const sheetSort = {};   // per sheet: {col, dir}; this session only
+const SHEET_COLS = [
+  {k: 'date', t: 'pdf|Date', v: x => x.date + ' ' + (x.time || '')},
+  {k: 'desc', t: 'pdf|Description', v: x => fold(label(x))},
+  {k: 'acc', t: 'pdf|Account', v: x => fold(x.description ? x.account || '' : '')},
+  {k: 'inst', t: 'Inst.', v: x => x.inst ? x.inst * 1000 + (x.of || 0) : -1},
+  {k: 'status', t: 'Status', v: x => (x.paid ? 1 : 0)},
+  {k: 'inc', t: 'Income', n: true, v: x => isMoney(x) && x.sum > 0 ? x.sum : -Infinity},
+  {k: 'exp', t: 'Expenses', n: true, v: x => isMoney(x) && x.sum < 0 ? -x.sum : -Infinity}
+];
+function statusText(x){
+  return T(x.kind === 'reminder' ? (x.paid ? 'status|Done' : 'status|To-do') : x.paid ? (isInc(x) ? 'status|Received' : 'status|Paid') : (isInc(x) ? 'Expected' : 'status|Pending'));
+}
+function sheetRow(x, n){
+  const late = !x.paid && !isInc(x) && x.date < today(), money2 = v => `<td class="n num">${v === null ? '' : fmt(v)}</td>`;
+  const sum = isMoney(x) && typeof x.sum === 'number' ? x.sum : null;
+  return `<tr class="srow ${x.paid ? 'done' : 'pending'}" data-id="${x.id}" tabindex="-1">` +
+    `<td class="rn">${n}</td>` +
+    `<td class="d${late ? ' late' : ''}">${esc(pdfDate(x.date))}${x.time ? ' <span class="tm">' + esc(x.time) + '</span>' : ''}</td>` +
+    `<td class="desc" title="${esc(label(x))}">${esc(label(x))}${x.place ? ' <button type="button" class="place-i" data-map="' + esc(x.place) + '" aria-label="' + esc(x.place) + '" title="' + esc(x.place) + '">' + PIN_S + '</button>' : ''}</td>` +
+    `<td>${esc(x.description ? x.account || '' : '')}</td>` +
+    `<td class="c">${x.inst ? x.inst + (x.of ? '/' + x.of : '') : ''}</td>` +
+    `<td class="st"><button type="button" class="check${x.paid ? ' on' : ''}" data-toggle="${x.id}" aria-label="${esc(T('Mark paid'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"><path d="M5 12l5 5 9-10"/></svg></button>${esc(statusText(x))}</td>` +
+    (sum !== null && sum > 0 ? `<td class="n num pos">${fmt(sum)}</td>` : '<td class="n"></td>') +
+    (sum !== null && sum < 0 ? `<td class="n num neg">${fmt(-sum)}</td>` : '<td class="n"></td>') + '</tr>';
+}
+// sections: [{title, cls, list}] (one without a title for a plain sheet); key: which sheet's sort to use
+function sheetHtml(key, sections, limit){
+  const s = sheetSort[key], col = s && SHEET_COLS.find(c => c.k === s.col);
+  const order = list => {
+    if(!col) return list;
+    const out = list.slice().sort((a, b) => { const p = col.v(a), q = col.v(b); return (p < q ? -1 : p > q ? 1 : 0) || byDateAsc(a, b); });
+    return s.dir < 0 ? out.reverse() : out;
+  };
+  const head = SHEET_COLS.map(c => {
+    const on = s && s.col === c.k, sort = on ? (s.dir > 0 ? 'ascending' : 'descending') : 'none';
+    return `<th class="${c.n ? 'n' : ''}${c.k === 'status' ? ' st' : ''}" aria-sort="${sort}"><button type="button" data-sort="${key}:${c.k}">${esc(T(c.t))}${on ? (s.dir > 0 ? ' ▲' : ' ▼') : ''}</button></th>`;
+  }).join('');
+  let body = '', n = 0, all = [];
+  for(const sec of sections){
+    if(!sec.list.length) continue;
+    const t = totals(sec.list);
+    if(sec.title) body += `<tr class="sgroup ${sec.cls || ''}"><td></td><td colspan="5">${esc(sec.title)} · ${sec.list.length}</td><td class="n num">${t.income ? fmt(t.income) : ''}</td><td class="n num">${t.exp + t.due ? fmt(t.exp + t.due) : ''}</td></tr>`;
+    for(const x of order(sec.list)){
+      if(limit && n >= limit) break;
+      body += sheetRow(x, ++n); all.push(x);
+    }
+  }
+  const t = totals(sections.flatMap(sec => sec.list)), net = t.income - t.exp - t.due;
+  // the balance row only when the sheet holds both income and expenses (Expenses lists only expenses)
+  const foot = `<tr class="stotal"><td></td><td colspan="5">${esc(T('Total'))}</td><td class="n num pos">${t.income ? fmt(t.income) : ''}</td><td class="n num neg">${t.exp + t.due ? fmt(t.exp + t.due) : ''}</td></tr>` + (!t.income || !(t.exp + t.due) ? '' :
+    `<tr class="stotal net"><td></td><td colspan="5">${esc(T('Balance'))} (${esc(T('Income'))} − ${esc(T('Expenses'))})</td><td colspan="2" class="n num ${tone(net)}">${money(net)}</td></tr>`);
+  return `<div class="ledger-wrap"><table class="ledger" data-sheet="${key}"><thead><tr><th class="rn" aria-label="#"></th>${head}</tr></thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div>`;
+}
+function sheetSortClick(spec){
+  const [key, col] = spec.split(':'), s = sheetSort[key];
+  sheetSort[key] = !s || s.col !== col ? {col, dir: 1} : s.dir > 0 ? {col, dir: -1} : undefined;
+  render();
+  const b = document.querySelector(`[data-sort="${spec}"]`); if(b) b.focus();
+}
+// keyboard in a sheet: ↑/↓ move between rows, Enter opens, Space ticks paid/done
+function sheetKey(ev){
+  const acc = ev.target.closest && ev.target.closest('tr.arow');
+  if(acc && ev.target === acc && (ev.key === 'Enter' || ev.key === ' ')){ ev.preventDefault(); acc.click(); const r = document.querySelector('tr.arow[data-acc="' + CSS.escape(acc.dataset.acc) + '"]'); if(r) r.focus(); return; }
+  const row = ev.target.closest && ev.target.closest('tr.srow'); if(!row || ev.target !== row) return;
+  const rows = [...row.closest('table').querySelectorAll('tr.srow')], i = rows.indexOf(row);
+  if(ev.key === 'ArrowDown' || ev.key === 'ArrowUp'){ ev.preventDefault(); const r = rows[i + (ev.key === 'ArrowDown' ? 1 : -1)]; if(r){ row.tabIndex = -1; r.tabIndex = 0; r.focus(); } }
+  else if(ev.key === 'Enter'){ ev.preventDefault(); openEditor(items.find(x => x.id === Number(row.dataset.id))); }
+  else if(ev.key === ' '){ ev.preventDefault(); const id = Number(row.dataset.id); togglePaid(id); const r = document.querySelector(`tr.srow[data-id="${id}"]`); if(r){ r.tabIndex = 0; r.focus(); } }
+}
+// the first row of each sheet takes Tab; the others are reached with the arrow keys
+function sheetFocusable(){ document.querySelectorAll('table.ledger').forEach(t => { const r = t.querySelector('tr.srow'); if(r) r.tabIndex = 0; }); }
+
 // ---------- Leave ----------
 // Kept apart from money entries. Each row: {id, date, type, note, days, period}; days < 0 = taken, > 0 = granted.
 let leaves = store.get('leaves', []), nextLv = store.get('nextLv', 1);
@@ -2364,7 +2510,8 @@ function renderTodo(){
   $('dueMonth').textContent = money(tm.due); $('dueMonthN').textContent = tn(tm.dueN, '1 payment', '{n} payments');
   $('dueLate').textContent = money(tl.due); $('dueLateN').textContent = tn(lateAll.length, '1 item', '{n} items');
   let h = '';
-  groups.forEach(([name, list, cls]) => {
+  if(desktopActive()) h = groups.some(g => g[1].length) ? sheetHtml('todo', groups.map(([title, list, cls]) => ({title, list, cls}))) : '';
+  else groups.forEach(([name, list, cls]) => {
     if(!list.length) return;
     const t = totals(list);
     h += `<div class="group-h ${cls}"><span>${name} · ${list.length}</span>${t.due ? `<b class="num neg">${money(t.due)}</b>` : ''}</div>`;
@@ -2426,7 +2573,7 @@ function renderExp(){
   $('expToday').classList.toggle('hidden', mk === today().slice(0, 7));
   monthInto('ex', items.filter(x => x.date.slice(0, 7) === mk));   // income, expenses (with what is still to pay), left over
   const f = filt.exp, q = fq('exp'), shown = list.filter(x => (f.c === 'all' || (f.c === 'paid') === !!x.paid) && entryMatch(x, q));
-  $('expList').innerHTML = shown.length ? listByDay(shown, 0, false) : `<div class="empty">${esc(T(list.length ? 'Nothing matches.' : 'No expenses this month.'))}</div>`;
+  $('expList').innerHTML = shown.length ? (desktopActive() ? sheetHtml('exp', [{list: shown}]) : listByDay(shown, 0, false)) : `<div class="empty">${esc(T(list.length ? 'Nothing matches.' : 'No expenses this month.'))}</div>`;
 }
 
 // ---------- Search ----------
@@ -2456,7 +2603,7 @@ function renderSearch(){
   $('sCount').textContent = active ? list.length : '–';
   if(!active){ $('searchList').innerHTML = `<div class="empty">${T('Tap an account above, or type a word (e.g. Σκλαβενίτης) or an amount.')}</div>`; return; }
   if(!list.length){ $('searchList').innerHTML = `<div class="empty">${T('No matches.')}</div>`; return; }
-  let h = listByDay(list, searchLimit, true);
+  let h = desktopActive() ? sheetHtml('search', [{list}], searchLimit) : listByDay(list, searchLimit, true);
   if(list.length > searchLimit) h += `<button class="more" id="moreBtn">${T('Show more ({n} left)', {n: list.length - searchLimit})}</button>`;
   $('searchList').innerHTML = h;
 }
@@ -2477,6 +2624,13 @@ function accountBalances(){
 function renderAccounts(){
   const rows = accountBalances(), sel = $('qAcc').value;
   $('accCard').classList.toggle('hidden', !rows.length);
+  if(desktopActive()){
+    $('accList').innerHTML = '<div class="ledger-wrap"><table class="ledger acc"><thead><tr><th>' + esc(T('pdf|Account')) + '</th><th class="n">' + esc(T('Balance')) + '</th><th class="n">' + esc(T('After pending')) + '</th><th class="n">' + esc(T('Entries')) + '</th></tr></thead><tbody>' +
+      rows.map(a => { const b = Math.round(a.bal * 100) / 100, af = Math.round(a.after * 100) / 100;
+        return '<tr class="arow' + (a.name === sel ? ' on' : '') + '" data-acc="' + esc(a.name) + '" tabindex="0" aria-pressed="' + (a.name === sel) + '"><td>' + esc(a.name) + '</td><td class="n num ' + tone(b) + '">' + money(b) + '</td><td class="n num ' + tone(af) + '">' + money(af) + '</td><td class="n num">' + a.n + '</td></tr>'; }).join('') +
+      '</tbody></table></div>';
+    return;
+  }
   $('accList').innerHTML = rows.map(a => {
     const b = Math.round(a.bal * 100) / 100, af = Math.round(a.after * 100) / 100;
     return `<button type="button" class="acc-row${a.name === sel ? ' on' : ''}" data-acc="${esc(a.name)}"><span>${esc(a.name)}</span>` +
@@ -2808,12 +2962,14 @@ function render(){
   if(tab === 'home') renderHome(); else if(tab === 'cal') renderCal(); else if(tab === 'todo') renderTodo(); else if(tab === 'leave') renderLeave(); else if(tab === 'notes') renderNotes(); else if(tab === 'find') renderGlobal(); else if(tab === 'more') renderFind(); else if(tab === 'exp') renderExp(); else renderSearch();
   updateFileInfo();
   syncSelectionStates();
+  sheetFocusable();
   $('qClear').classList.toggle('hidden',!$('q').value);
 }
 function openSettings(){ $('sCur').value = cfg.cur; updateFileInfo(); updateUndo(); }
 function closeSettings(e){ if(e) e.preventDefault(); cfg = Object.assign(cfg, {cur: $('sCur').value.trim()}); store.set('cfg', cfg); render(); }
 
 // ---------- events ----------
+document.addEventListener('keydown', sheetKey);
 document.addEventListener('click', ev => {
   const lr = ev.target.closest('[data-lvr]');
   if(lr){ openLeave(lr.dataset.lvr.split(',').map(Number)); return; }
@@ -2829,7 +2985,9 @@ document.addEventListener('click', ev => {
   if(kc){ ev.stopPropagation(); openKindMenu(Number(kc.dataset.kind)); return; }
   const t = ev.target.closest('[data-toggle]');
   if(t){ ev.stopPropagation(); togglePaid(Number(t.dataset.toggle)); return; }
-  const it = ev.target.closest('.item[data-id]');
+  const so = ev.target.closest('[data-sort]');
+  if(so){ sheetSortClick(so.dataset.sort); return; }
+  const it = ev.target.closest('.item[data-id], tr.srow[data-id]');
   if(it){ openEditor(items.find(i => i.id === Number(it.dataset.id))); return; }
   const day = ev.target.closest('.day[data-date]');
   if(day){ selDate = day.dataset.date; const d = parseIso(selDate); if(d.getMonth() !== calM){ calY = d.getFullYear(); calM = d.getMonth(); } if(selDate < today()) homeEarlier = true; render(); if(tab === 'home') homeShowDay(selDate); return; }
@@ -2998,7 +3156,19 @@ document.addEventListener('visibilitychange', () => {
 
 
 function desktopActive(){return !window.Android && cfg.layout!=='mobile' && matchMedia(cfg.layout==='desktop'?'(min-width:720px)':'(min-width:800px)').matches;}
-function applyDesktopLayout(){document.documentElement.classList.toggle('desktop-ui',desktopActive());document.querySelectorAll('#layoutSeg button').forEach(b=>selectButton(b,b.dataset.layout===(cfg.layout||'auto')));$('layoutHint').textContent=cfg.layout==='desktop'&&!desktopActive()?T('Desktop layout needs at least 720 px.'):'';}
+// Desktop sidebar: full, or a narrow rail of icons. The choice is kept on this device only; until one is made, windows narrower than 1040 px get the rail.
+function railOn(){const p=store.get('navRail',null);return desktopActive()&&(p===null?!matchMedia('(min-width:1040px)').matches:!!p);}
+function applyRail(){
+ const on=railOn();document.documentElement.classList.toggle('nav-rail',on);
+ const tog=$('navToggle');if(!tog)return;
+ const label=T(on?'Expand sidebar':'Collapse sidebar');tog.setAttribute('aria-label',label);tog.title=label+' ('+tog.dataset.key+')';tog.setAttribute('aria-expanded',String(!on));
+ // in the rail each icon shows its name on hover; the names stay in the page for screen readers
+ document.querySelectorAll('.tabs button.desktop-nav-only,.tabs #tabAdd,.tabs [data-tab=home],.tabs .desktop-search').forEach(b=>{
+  const name=b.classList.contains('desktop-search')?T('Search everything'):((b.querySelector('.gname')||b.querySelector('.brand-text>span')||b.querySelector('span')||{}).textContent||'').trim();
+  if(on&&name)b.title=name;else b.removeAttribute('title');
+ });
+}
+function applyDesktopLayout(){document.documentElement.classList.toggle('desktop-ui',desktopActive());applyRail();document.querySelectorAll('#layoutSeg button').forEach(b=>selectButton(b,b.dataset.layout===(cfg.layout||'auto')));$('layoutHint').textContent=cfg.layout==='desktop'&&!desktopActive()?T('Desktop layout needs at least 720 px.'):'';}
 function syncDesktopNav(){
  const nav=document.querySelector('.tabs');
  const more=nav.querySelector('[data-tab=more]');
@@ -3015,13 +3185,19 @@ function desktopNav(){
  const name=document.createElement('span');name.textContent='Calendarium';
  const ver=document.createElement('em');ver.textContent=APP_VERSION;
  const text=document.createElement('span');text.className='brand-text';text.append(name,ver);
- brand.append(img,text);brand.onclick=()=>setTab('home');nav.prepend(brand);
+ brand.append(img,text);brand.onclick=()=>setTab('home');
+ // identity row: icon, title and version; the sidebar toggle is a round button on the sidebar's edge beside it (Canon)
+ const mac=/Mac|iPhone|iPad/.test(navigator.platform || '');
+ const ident=document.createElement('div');ident.className='nav-ident desktop-nav-only';
+ const tog=document.createElement('button');tog.type='button';tog.id='navToggle';tog.className='nav-toggle';
+ tog.dataset.key=mac?'⌘B':'Ctrl+B';tog.setAttribute('aria-keyshortcuts',mac?'Meta+B':'Control+B');
+ tog.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
+ ident.append(brand);nav.prepend(ident);nav.after(tog);
  const find=nav.querySelector('[data-tab=find]');
  const search=document.createElement('div');search.className='desktop-search desktop-nav-only';
  const input=document.createElement('input');input.type='search';input.id='desktopQuery';input.placeholder='Search everything';input.setAttribute('aria-label','Search everything');
- const mac=/Mac|iPhone|iPad/.test(navigator.platform || '');
  const key=document.createElement('kbd');key.textContent=mac?'⌘F':'Ctrl+F';
- search.append(find.querySelector('svg').cloneNode(true),input,key);brand.after(search);
+ search.append(find.querySelector('svg').cloneNode(true),input,key);ident.after(search);
  input.oninput=()=>{ $('gq').value=input.value; if(tab!=='find')setTab('find');else renderGlobal(); };
  input.addEventListener('keydown',ev=>{
   if(ev.key==='Enter'){ev.preventDefault();if(tab!=='find')setTab('find');else renderGlobal();}
@@ -3034,15 +3210,27 @@ function desktopNav(){
   btn.append(src.querySelector('svg').cloneNode(true),src.querySelector('.gname').cloneNode(true));
   btn.onclick=()=>setTab(section);nav.insertBefore(btn,add);
  }
+ const sep=()=>{const s=document.createElement('div');s.className='nav-sep desktop-nav-only';s.setAttribute('role','separator');return s;};
+ nav.insertBefore(sep(),add);
  const pdf=$('findPdf');
  const report=document.createElement('button');report.type='button';report.className='desktop-nav-only';
  report.append(pdf.querySelector('svg').cloneNode(true),pdf.querySelector('.gname').cloneNode(true));report.onclick=()=>pdf.click();nav.insertBefore(report,add);
  const settings=document.querySelector('#v-more [data-go=settings]');
  const settingBtn=document.createElement('button');settingBtn.type='button';settingBtn.className='desktop-nav-only';settingBtn.dataset.desktopGo='settings';
- settingBtn.append(settings.querySelector('svg').cloneNode(true),settings.querySelector('.gname').cloneNode(true));settingBtn.onclick=()=>setTab('settings');nav.append(settingBtn);
+ settingBtn.append(settings.querySelector('svg').cloneNode(true),settings.querySelector('.gname').cloneNode(true));settingBtn.onclick=()=>setTab('settings');nav.append(sep(),settingBtn);
+ // the toggle collapses the sidebar to a rail of icons and back; the choice is remembered on this device
+ const setRail=on=>{store.set('navRail',on);applyRail();if(on&&document.activeElement===input)tog.focus();};   // never leave focus in the hidden search box
+ tog.onclick=()=>setRail(!railOn());
+ // the search shortcut, or the search icon in the rail, shows the sidebar again and focuses search (Canon)
+ const openSearch=()=>{if(railOn())setRail(false);if(tab!=='find')setTab('find');input.focus();input.select();};
+ search.addEventListener('click',()=>{if(railOn())openSearch();});
+ matchMedia('(min-width:1040px)').addEventListener('change',applyRail);applyRail();
  document.addEventListener('keydown',ev=>{
-  if(!desktopActive() || document.querySelector('.sheet-bg.open') || ev.altKey || ev.shiftKey || ev.key.toLowerCase()!=='f' || !(mac ? ev.metaKey&&!ev.ctrlKey : ev.ctrlKey&&!ev.metaKey))return;
-  ev.preventDefault();if(tab!=='find')setTab('find');input.focus();input.select();
+  const k=ev.key.toLowerCase();
+  if(!desktopActive() || document.querySelector('.sheet-bg.open') || ev.altKey || ev.shiftKey || (k!=='f'&&k!=='b') || !(mac ? ev.metaKey&&!ev.ctrlKey : ev.ctrlKey&&!ev.metaKey))return;
+  ev.preventDefault();
+  if(k==='b')setRail(!railOn());   // ⌘B / Ctrl+B in every view, also while typing in search; nothing here uses it for bold
+  else openSearch();
  });
  const mq=matchMedia('(min-width:800px)'),min=matchMedia('(min-width:720px)');
  const updateLayout=()=>{
@@ -3052,6 +3240,7 @@ function desktopNav(){
    else if(!desktopActive() && document.activeElement===input)$('gq').focus();
   }
   if(desktopActive() && tab==='more')setTab('home');
+  render();   // lists become sheets on desktop and lists again on a phone-width window
  };
  mq.addEventListener('change',updateLayout);min.addEventListener('change',updateLayout);
  document.querySelectorAll('#layoutSeg button').forEach(b=>b.onclick=()=>{cfg.layout=b.dataset.layout;store.set('cfg',cfg);updateLayout();render();});
@@ -3066,13 +3255,18 @@ const UPDATE_PLATFORM = window.Android ? 'Android' : UPDATE_TARGET;
 const UPDATE_CACHE = 'stableRelease:' + UPDATE_PLATFORM + ':' + APP_VERSION;
 const UPDATE_DOWNLOADS = 'https://github.com/d-grigoropoulos/calendarium-releases/releases/download/';
 let updateBusy = false, updateState = '', updateVersion = '', updateApk = '', updateStaged = '';
+// Canon date versions YY.M.N as [YY, M, N]; an older x.y as [0, x, y], so it is always older.
 function versionParts(v){
-  if(typeof v !== 'string' || !/^(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})$/.test(v)) return null;
-  return v.split('.').map(Number);
+  if(typeof v !== 'string') return null;
+  if(/^[1-9][0-9]\.([1-9]|1[0-2])\.[1-9][0-9]{0,2}$/.test(v)) return v.split('.').map(Number);
+  if(/^(0|[1-9]\d{0,8})\.(0|[1-9]\d{0,8})$/.test(v)) return [0].concat(v.split('.').map(Number));
+  return null;
 }
 function newerVersion(a,b){
   const x = versionParts(a), y = versionParts(b);
-  return !!x && !!y && (x[0]>y[0] || (x[0]===y[0] && x[1]>y[1]));
+  if(!x || !y) return false;
+  for(let i = 0; i < 3; i++) if(x[i] !== y[i]) return x[i] > y[i];
+  return false;
 }
 function compatibleRelease(releases, target, current){
   if(!Array.isArray(releases) || !versionParts(current)) throw Error('Invalid release data');

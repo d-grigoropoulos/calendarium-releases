@@ -2,9 +2,9 @@
   "application": "Calendarium",
   "target": "Web",
   "channel": "development",
-  "version": "2.14",
+  "version": "26.12.2",
   "files": {
-    "Calendarium.html": "064984e32baffbb9df27a6da8544742a10a521a833bdff8720aa969b7bdffaf2",
+    "Calendarium.html": "18c03bbd759fa1dbf3bdf9b15be1c45af606229e495d12eb614d44e8d84e98b9",
     "apple-touch-icon.png": "a3e28dea5fb0aa80dfa056dc6553b08777d1a183e848395df1b84d2e7a5d0358",
     "fflate.js": "75c0141822c6b7a7927584b04ba3a5bc81caa9499eee3c7756a0a209bbcd851d",
     "fonts/LICENSE.txt": "54ec7b5a35310ad66f9f3091426f7028484cbf9ae1ab5da30122ee412a3009e1",
@@ -12,15 +12,15 @@
     "fonts/notosans-sc-500.woff2": "4f6920f891636dec2e30de41760dc4adbbf3c5c3cbfb249341cb948cf08185fd",
     "fonts/notosans-sc-600.woff2": "5493439fb2da6e532d11be45939b814afc783302b449549646ba48f5ad53fc27",
     "fonts/notosans-sc-700.woff2": "78f055b5bacd7483a3ee5d412f5f5e16233b26bd20962860bba46b2cddfbcb10",
-    "i18n.js": "dd6f43a54b8c8e9bb1e511e17c2d064529ab80735e46a13854b9c5aef25b3208",
+    "i18n.js": "9d9e4bc7834287a5baf8dfe8dcba8f9ea4d315a1058a0a09f375474edee145e8",
     "icon-192.png": "e0af08ba9ab60f92fe2a05cb824d08a8a1c1343229af34b215cd43ce1c182bff",
     "icon-512.png": "37894bd3a8710921f6aeec07a53f9e38d9a3432c88b25086fb5548efd8d7a060",
     "icon-mask-192.png": "bd97d515542e9642633769e323f0d20e440815d31753d50aa63248c5c9d3ae5d",
     "icon-mask-512.png": "0fd8bad54b0878d07436855183bf3effe9cc18ae5e25a91a5508be120acb98f9",
     "icon96.png": "8f0fab70f82340bee4bcd85661d01c1a1bc3c6369690fe226a5822e2482a8f44",
-    "index.html": "393a38afae9d35abacdea63e2e58e20ee0e6dd3be35c7283da424db6524352f8",
+    "index.html": "8c0cd036e318e8b6ff1bfc53b160e4ea5106f2f43039c8444f1a6260fa60a77e",
     "manifest.webmanifest": "b7de613163874085357fe72bb74de1022eb5a8db27699049dd6cae3b4ac1d839",
     "seed.js": "67952a0222277476eb42413fac41e69f1aa6aaf4b811e9d7955f7f89b988c668",
-    "sw.js": "fd36306938a2d6cd2f92c42d091207982c183c01afebc24fd64fd502e9a880ef"
+    "sw.js": "d2b35fb2c7ae98251eea19d4e488a7d11141579036b11afaf5c5845258a4edb9"
   }
 }

@@ -3,6 +3,10 @@
 window.PLANNER_I18N = {
   el: {
     "Layout": "Διάταξη",
+    "Collapse sidebar": "Σύμπτυξη πλευρικής στήλης",
+    "After pending": "Μετά τις εκκρεμότητες",
+    "Mark paid": "Σήμανση ως πληρωμένο",
+    "Expand sidebar": "Ανάπτυξη πλευρικής στήλης",
     "Desktop": "Υπολογιστής",
     "Mobile": "Κινητό",
     "Primary Excel file": "Κύριο αρχείο Excel",
